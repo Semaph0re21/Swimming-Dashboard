@@ -71,7 +71,10 @@ st.markdown(
         --color-ride: #34D399;
         --color-run: #FB7185;
         --color-walk: #FBBF24;
+        --color-hike: #D97706;
         --color-pickleball: #FB923C;
+        --color-ows: #0EA5E9;
+        --color-hiit: #E879F9;
         --color-sleep: #A78BFA;
         
         --text-primary: #F1F5F9;
@@ -342,6 +345,9 @@ st.markdown(
     .chip-run { background: rgba(251, 113, 133, 0.1); color: #FB7185 !important; border: 1px solid rgba(251, 113, 133, 0.22); }
     .chip-workout { background: rgba(167, 139, 250, 0.1); color: #A78BFA !important; border: 1px solid rgba(167, 139, 250, 0.22); }
     .chip-pickleball { background: rgba(251, 146, 60, 0.1); color: #FB923C !important; border: 1px solid rgba(251, 146, 60, 0.22); }
+    .chip-hike { background: rgba(217, 119, 6, 0.12); color: #F59E0B !important; border: 1px solid rgba(217, 119, 6, 0.28); }
+    .chip-ows { background: rgba(14, 165, 233, 0.12); color: #38BDF8 !important; border: 1px solid rgba(14, 165, 233, 0.28); }
+    .chip-hiit { background: rgba(232, 121, 249, 0.1); color: #E879F9 !important; border: 1px solid rgba(232, 121, 249, 0.24); }
     .chip-rest { background: #1E283A; color: #8E9DAE !important; }
 
     /* Buttons */
@@ -432,28 +438,54 @@ def format_duration_hm(minutes):
     return f"{mins}m"
 
 
+SPORT_CONFIG = {
+    "Swim": {"icon": "🏊", "color": "#38BDF8", "chip": "chip-swim", "label": "Swimming"},
+    "OpenWaterSwim": {"icon": "🌊", "color": "#0EA5E9", "chip": "chip-ows", "label": "Open Water"},
+    "Ride": {"icon": "🚴", "color": "#34D399", "chip": "chip-ride", "label": "Cycling"},
+    "Run": {"icon": "🏃", "color": "#FB7185", "chip": "chip-run", "label": "Running"},
+    "Walk": {"icon": "🚶", "color": "#FBBF24", "chip": "chip-walk", "label": "Walking"},
+    "Hike": {"icon": "🥾", "color": "#D97706", "chip": "chip-hike", "label": "Hiking"},
+    "Pickleball": {"icon": "🏓", "color": "#FB923C", "chip": "chip-pickleball", "label": "Pickleball"},
+    "HighIntensityIntervalTraining": {"icon": "🔥", "color": "#E879F9", "chip": "chip-hiit", "label": "HIIT"},
+    "Workout": {"icon": "🏋️", "color": "#A78BFA", "chip": "chip-workout", "label": "Workout"},
+    "Other": {"icon": "🏅", "color": "#64748B", "chip": "chip-rest", "label": "Other"},
+}
+
+
 def get_sport_icon(sport):
-    icons = {
-        "Swim": "🏊",
-        "Ride": "🚴",
-        "Walk": "🚶",
-        "Run": "🏃",
-        "Workout": "🏋️",
-        "Pickleball": "🏓",
-    }
-    return icons.get(sport, "🏅")
+    return SPORT_CONFIG.get(sport, SPORT_CONFIG["Other"])["icon"]
 
 
 def get_sport_chip_class(sport):
-    classes = {
-        "Swim": "chip-swim",
-        "Ride": "chip-ride",
-        "Walk": "chip-walk",
-        "Run": "chip-run",
-        "Workout": "chip-workout",
-        "Pickleball": "chip-pickleball",
-    }
-    return classes.get(sport, "chip-rest")
+    return SPORT_CONFIG.get(sport, SPORT_CONFIG["Other"])["chip"]
+
+
+def get_sport_color(sport):
+    return SPORT_CONFIG.get(sport, SPORT_CONFIG["Other"])["color"]
+
+
+def get_sport_label(sport):
+    return SPORT_CONFIG.get(sport, {}).get("label", sport or "Other")
+
+
+def render_html(html_str):
+    """Render HTML cleanly inside Streamlit Markdown without indentation/blank-line parsing glitches."""
+    compact = "".join(line.strip() for line in html_str.splitlines() if line.strip())
+    st.markdown(compact, unsafe_allow_html=True)
+
+
+def days_since_sport(activities_list, sport, ref_date):
+    """Compute days elapsed since the most recent activity of a given sport."""
+    dates = []
+    for act in activities_list:
+        if act.get("sport") == sport and act.get("date"):
+            try:
+                d = datetime.fromisoformat(str(act["date"])[:10]).date()
+                if d <= ref_date:
+                    dates.append(d)
+            except ValueError:
+                continue
+    return (ref_date - max(dates)).days if dates else None
 
 
 def apply_forest_chart_theme(chart, height=240):
@@ -707,23 +739,44 @@ total_time_all = sum(s.get("moving_time_min", 0) for s in summary.values())
 total_load_all = sum(s.get("training_load", 0) for s in summary.values())
 total_cals_all = sum(a.get("calories", 0) for a in activities if a.get("calories"))
 
-# Status Pill Bar
-st.markdown(
-    f"""
-    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px 0;">
-        <div class="status-pill">
-            <span class="live-dot"></span> Garmin 965 Connected
+# Status Pill Bar (Live API State + Quick Refresh)
+latest_act_date = max((str(a.get("date", ""))[:10] for a in all_activities if a.get("date")), default=None)
+latest_act_label = format_date_clean(latest_act_date) if latest_act_date else "No data"
+
+if api_status == "connected":
+    status_label = "Intervals.icu Live"
+    dot_style = "background: #2DD4BF; box-shadow: 0 0 6px rgba(45, 212, 191, 0.6);"
+elif api_status == "cache":
+    status_label = "Local Cache (Offline)"
+    dot_style = "background: #FBBF24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.5);"
+else:
+    status_label = "Offline"
+    dot_style = "background: #FB7185; box-shadow: 0 0 6px rgba(251, 113, 133, 0.5);"
+
+status_col, refresh_col = st.columns([9, 1.4])
+with status_col:
+    render_html(
+        f"""
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px 0;">
+            <div class="status-pill">
+                <span class="live-dot" style="{dot_style}"></span> {status_label}
+            </div>
+            <div class="status-pill">
+                Latest: <strong>{latest_act_label}</strong>
+            </div>
+            <div class="status-pill">
+                Strava: <strong>{tot_strava}</strong>
+            </div>
+            <div class="status-pill" style="color: #2DD4BF;">
+                Activities: <strong>{len(activities)}</strong>
+            </div>
         </div>
-        <div class="status-pill">
-            Strava: <strong>{tot_strava}</strong>
-        </div>
-        <div class="status-pill" style="color: #2DD4BF;">
-            Activities: <strong>{len(activities)}</strong>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+        """
+    )
+with refresh_col:
+    if st.button("↻ Sync", key="top_sync_btn", use_container_width=True, help="Clear cache and re-fetch latest data from Intervals.icu"):
+        st.cache_data.clear()
+        st.rerun()
 
 
 # ============================================================
@@ -994,134 +1047,124 @@ with tab_overview:
         unsafe_allow_html=True,
     )
 
-    # 2. Multi-Sport Breakdown
+    # 2. Multi-Sport Breakdown (Core 4 + dynamic cards for any other sport in the window)
+    core_sports = ["Swim", "Ride", "Run", "Walk"]
     swim_sum = summary.get("Swim", {})
     run_sum = summary.get("Run", {})
     ride_sum = summary.get("Ride", {})
     walk_sum = summary.get("Walk", {})
-    pickleball_sum = summary.get("Pickleball", {})
-
-    pickleball_card_html = ""
-    if pickleball_sum.get("sessions", 0) > 0:
-        pickleball_card_html = (
-            '<div class="sport-summary-card" style="border-top: 3px solid #FB923C;">'
-            '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
-            '<span style="font-size: 0.88rem; font-weight: 700; color: #FB923C;">🏓 Pickleball</span>'
-            f'<span class="sport-chip chip-pickleball">{pickleball_sum.get("sessions", 0)} sessions</span>'
-            '</div>'
-            f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{pickleball_sum.get("distance_km", 0):.2f} km</div>'
-            f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(pickleball_sum.get("moving_time_min", 0))} · {pickleball_sum.get("calories", 0):.0f} kcal · Last: {format_days_ago(days_since_pickleball)}</div>'
-            '</div>'
-        )
 
     b_speed = cycling_analytics.get("avg_speed_kmh")
     b_speed_str = f"{b_speed:.1f} km/h" if b_speed else "—"
 
-    multi_sport_cards_html = (
-        '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px;">'
-        '<div class="sport-summary-card" style="border-top: 3px solid #38BDF8;">'
-        '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
-        '<span style="font-size: 0.88rem; font-weight: 700; color: #38BDF8;">🏊 Swimming</span>'
-        f'<span class="sport-chip chip-swim">{swim_sum.get("sessions", 0)} sessions</span>'
-        '</div>'
-        f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{swim_sum.get("distance_km", 0):.2f} km</div>'
-        f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(swim_sum.get("moving_time_min", 0))} · {swim_sum.get("pace_formatted", "—")} · Last: {format_days_ago(days_since_swim)}</div>'
-        '</div>'
-        '<div class="sport-summary-card" style="border-top: 3px solid #34D399;">'
-        '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
-        '<span style="font-size: 0.88rem; font-weight: 700; color: #34D399;">🚴 Cycling</span>'
-        f'<span class="sport-chip chip-ride">{ride_sum.get("sessions", 0)} sessions</span>'
-        '</div>'
-        f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{ride_sum.get("distance_km", 0):.2f} km</div>'
-        f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(ride_sum.get("moving_time_min", 0))} · {b_speed_str} · Last: {format_days_ago(days_since_ride)}</div>'
-        '</div>'
-        '<div class="sport-summary-card" style="border-top: 3px solid #FB7185;">'
-        '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
-        '<span style="font-size: 0.88rem; font-weight: 700; color: #FB7185;">🏃 Running</span>'
-        f'<span class="sport-chip chip-run">{run_sum.get("sessions", 0)} sessions</span>'
-        '</div>'
-        f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{run_sum.get("distance_km", 0):.2f} km</div>'
-        f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(run_sum.get("moving_time_min", 0))} · {run_sum.get("pace_formatted", "—")} · Last: {format_days_ago(days_since_run)}</div>'
-        '</div>'
-        '<div class="sport-summary-card" style="border-top: 3px solid #FBBF24;">'
-        '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
-        '<span style="font-size: 0.88rem; font-weight: 700; color: #FBBF24;">🚶 Walking</span>'
-        f'<span class="sport-chip chip-walk">{walk_sum.get("sessions", 0)} sessions</span>'
-        '</div>'
-        f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{walk_sum.get("distance_km", 0):.2f} km</div>'
-        f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(walk_sum.get("moving_time_min", 0))} · {walking_analytics.get("avg_pace_formatted", "—")} · Last: {format_days_ago(days_since_walk)}</div>'
-        '</div>'
-        f'{pickleball_card_html}'
-        '</div>'
+    def _build_sport_card(sport_key, s_data, metric_text, last_days):
+        cfg = SPORT_CONFIG.get(sport_key, SPORT_CONFIG["Other"])
+        label = get_sport_label(sport_key)
+        sessions = s_data.get("sessions", 0)
+        dist_km = s_data.get("distance_km", 0) or 0
+        moving_min = s_data.get("moving_time_min", 0) or 0
+        elapsed_min = s_data.get("duration_min", 0) or 0
+        headline_val = f'{dist_km:.2f} km' if dist_km > 0 else format_duration_hm(moving_min)
+        time_note = format_duration_hm(moving_min)
+        if elapsed_min > moving_min * 1.25 and elapsed_min > 0:
+            time_note += f" ({format_duration_hm(elapsed_min)} total)"
+        return (
+            f'<div class="sport-summary-card" style="border-top: 3px solid {cfg["color"]};">'
+            '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
+            f'<span style="font-size: 0.88rem; font-weight: 700; color: {cfg["color"]};">{cfg["icon"]} {label}</span>'
+            f'<span class="sport-chip {cfg["chip"]}">{sessions} sessions</span>'
+            '</div>'
+            f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{headline_val}</div>'
+            f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{time_note} · {metric_text} · Last: {format_days_ago(last_days)}</div>'
+            '</div>'
+        )
+
+    cards_parts = [
+        _build_sport_card("Swim", swim_sum, swim_sum.get("pace_formatted", "—"), days_since_swim),
+        _build_sport_card("Ride", ride_sum, b_speed_str, days_since_ride),
+        _build_sport_card("Run", run_sum, run_sum.get("pace_formatted", "—"), days_since_run),
+        _build_sport_card("Walk", walk_sum, walking_analytics.get("avg_pace_formatted", "—"), days_since_walk),
+    ]
+
+    ref_end_date = datetime.fromisoformat(end_date_str).date()
+    extra_sports = sorted(
+        (sp for sp, s_data in summary.items() if sp not in core_sports and s_data.get("sessions", 0) > 0),
+        key=lambda sp: summary[sp].get("training_load", 0),
+        reverse=True,
     )
-    st.markdown(multi_sport_cards_html, unsafe_allow_html=True)
+    for sp in extra_sports:
+        sp_data = summary[sp]
+        sp_last = days_since_pickleball if sp == "Pickleball" else days_since_sport(all_activities, sp, ref_end_date)
+        metric_txt = f"{sp_data.get('training_load', 0):.0f} load · {sp_data.get('calories', 0):.0f} kcal"
+        cards_parts.append(_build_sport_card(sp, sp_data, metric_txt, sp_last))
+
+    render_html(
+        '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px;">'
+        + "".join(cards_parts)
+        + '</div>'
+    )
 
     # 3. Multi-Discipline Weekly Progression (Segmented Bar Graph)
     weekly_multi_sport = performance_analytics.get("weekly_multi_sport", [])
-    st.markdown(
+    render_html(
         """
         <div class="f-card">
             <div class="f-card-header">
                 <div>
                     <div class="f-card-title">📈 Multi-Discipline Weekly Progression</div>
-                    <div class="f-card-subtitle">Weekly training volume segmented by sport &amp; discipline</div>
+                    <div class="f-card-subtitle">Weekly training breakdown segmented by sport &amp; discipline (switch to Time or Load to include HIIT &amp; court sports)</div>
                 </div>
             </div>
-        """,
-        unsafe_allow_html=True,
+        </div>
+        """
     )
+    prog_metric = st.radio(
+        "Progression Metric",
+        options=["Training Load", "Active Time (hrs)", "Distance (km)"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="overview_progression_metric",
+    )
+    metric_col_map = {
+        "Training Load": ("load", "Training Load"),
+        "Active Time (hrs)": ("hours", "Active Time (hrs)"),
+        "Distance (km)": ("distance_km", "Volume (km)"),
+    }
+    metric_field, metric_title = metric_col_map[prog_metric]
+
     if weekly_multi_sport:
         wms_df = pd.DataFrame(weekly_multi_sport)
-        wms_df = wms_df[wms_df["distance_km"] > 0]
+        wms_df = wms_df[wms_df[metric_field] > 0]
         if not wms_df.empty:
+            sport_domain = list(SPORT_CONFIG.keys())
+            sport_range = [SPORT_CONFIG[s]["color"] for s in sport_domain]
             bars = alt.Chart(wms_df).mark_bar(
                 cornerRadiusTopLeft=3,
                 cornerRadiusTopRight=3,
                 opacity=0.9
             ).encode(
                 x=alt.X("week:N", title=None, axis=alt.Axis(labelAngle=-45)),
-                y=alt.Y("distance_km:Q", title="Volume (km)", stack="zero"),
+                y=alt.Y(f"{metric_field}:Q", title=metric_title, stack="zero"),
                 color=alt.Color(
                     "sport:N",
-                    scale=alt.Scale(
-                        domain=["Swim", "Ride", "Run", "Walk", "Pickleball", "Workout", "Other"],
-                        range=["#38BDF8", "#34D399", "#FB7185", "#FBBF24", "#FB923C", "#A78BFA", "#64748B"],
-                    ),
+                    scale=alt.Scale(domain=sport_domain, range=sport_range),
                     legend=alt.Legend(orient="top", title=None, labelFontSize=11)
                 ),
                 order=alt.Order("sport:N"),
                 tooltip=[
                     alt.Tooltip("week:N", title="Week"),
                     alt.Tooltip("sport:N", title="Sport"),
-                    alt.Tooltip("distance_km:Q", title="Distance (km)", format=".2f"),
-                    alt.Tooltip("hours:Q", title="Active Time (hrs)", format=".2f"),
-                    alt.Tooltip("sessions:Q", title="Sessions"),
                     alt.Tooltip("load:Q", title="Training Load"),
+                    alt.Tooltip("hours:Q", title="Active Time (hrs)", format=".2f"),
+                    alt.Tooltip("distance_km:Q", title="Distance (km)", format=".2f"),
+                    alt.Tooltip("sessions:Q", title="Sessions"),
                 ]
             ).properties(height=240)
             st.altair_chart(apply_forest_chart_theme(bars, height=240), use_container_width=True)
         else:
-            st.info("No volume trends available for the selected period.")
-    elif weekly_trends:
-        w_df = pd.DataFrame(weekly_trends)
-        bars = alt.Chart(w_df).mark_bar(
-            color="#38BDF8",
-            cornerRadiusTopLeft=4,
-            cornerRadiusTopRight=4,
-            opacity=0.85
-        ).encode(
-            x=alt.X("week:N", title=None, axis=alt.Axis(labelAngle=-45)),
-            y=alt.Y("distance_km:Q", title="Volume (km)"),
-            tooltip=[
-                alt.Tooltip("week:N", title="Week"),
-                alt.Tooltip("distance_km:Q", title="Distance (km)"),
-                alt.Tooltip("sessions:Q", title="Sessions"),
-            ]
-        ).properties(height=240)
-        st.altair_chart(apply_forest_chart_theme(bars, height=240), use_container_width=True)
+            st.info(f"No {prog_metric.lower()} data available for the selected period.")
     else:
         st.info("No volume trends available for the selected period.")
-    st.markdown("</div>", unsafe_allow_html=True)
 
     # 4. Planned & Scheduled Sessions Management
     saved_plans_overview = get_plans()
@@ -1837,64 +1880,115 @@ with tab_calendar:
 # ============================================================
 
 with tab_analytics:
-    # 1. ACWR & Form Stimulus
-    cur_week_monday = today_date - timedelta(days=today_date.weekday())
-    cur_week_sunday = cur_week_monday + timedelta(days=6)
-    prev_week_monday = cur_week_monday - timedelta(days=7)
-    prev_week_sunday = cur_week_monday - timedelta(days=1)
+    # 1. Rolling ACWR (7-day acute load vs 28-day chronic weekly average)
+    acute_start = today_date - timedelta(days=6)
+    chronic_start = today_date - timedelta(days=27)
 
-    cur_acts = [a for a in all_activities if a.get("date") and cur_week_monday <= datetime.fromisoformat(a["date"][:10]).date() <= cur_week_sunday]
-    prev_acts = [a for a in all_activities if a.get("date") and prev_week_monday <= datetime.fromisoformat(a["date"][:10]).date() <= prev_week_sunday]
+    acute_acts = []
+    chronic_acts = []
+    for a in all_activities:
+        if not a.get("date"):
+            continue
+        try:
+            a_dt = datetime.fromisoformat(str(a["date"])[:10]).date()
+        except ValueError:
+            continue
+        if acute_start <= a_dt <= today_date:
+            acute_acts.append(a)
+        if chronic_start <= a_dt <= today_date:
+            chronic_acts.append(a)
 
-    cur_week_sum = training_summary(cur_acts)
-    prev_week_sum = training_summary(prev_acts)
+    acute_load_7d = sum(a.get("training_load") or 0 for a in acute_acts)
+    chronic_total_28d = sum(a.get("training_load") or 0 for a in chronic_acts)
+    chronic_weekly_avg = chronic_total_28d / 4.0
 
-    tot_cur_load = sum(s.get("training_load", 0) for s in cur_week_sum.values())
-    tot_prev_load = sum(s.get("training_load", 0) for s in prev_week_sum.values())
+    if chronic_weekly_avg >= 10:
+        acwr = acute_load_7d / chronic_weekly_avg
+        acwr_display = f"{acwr:.2f}"
+        if acwr < 0.8:
+            form_status = "Fresh / Deload"
+            form_color = "#34D399"
+        elif acwr <= 1.3:
+            form_status = "Optimal Base"
+            form_color = "#2DD4BF"
+        else:
+            form_status = "High Strain"
+            form_color = "#FB7185"
+    else:
+        acwr = None
+        acwr_display = "—"
+        form_status = "Building Base"
+        form_color = "#94A3B8"
 
-    acwr = tot_cur_load / max(1.0, tot_prev_load)
-    form_status = "Optimal Base" if 0.8 <= acwr <= 1.3 else ("Fatigued" if acwr > 1.3 else "Fresh / Deload")
-
-    st.markdown(
+    render_html(
         f"""
         <div class="kpi-row-grid">
             <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Current Week Load</div>
-                <div class="clean-kpi-val" style="color: #2DD4BF;">{tot_cur_load:.0f}</div>
-                <div class="clean-kpi-sub">{sum(s.get('sessions', 0) for s in cur_week_sum.values())} sessions this week</div>
+                <div class="clean-kpi-label">7-Day Acute Load</div>
+                <div class="clean-kpi-val" style="color: #2DD4BF;">{acute_load_7d:.0f}</div>
+                <div class="clean-kpi-sub">{len(acute_acts)} sessions (last 7 days)</div>
             </div>
             <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Previous Week Load</div>
-                <div class="clean-kpi-val">{tot_prev_load:.0f}</div>
-                <div class="clean-kpi-sub">baseline comparison</div>
+                <div class="clean-kpi-label">28-Day Chronic Avg</div>
+                <div class="clean-kpi-val">{chronic_weekly_avg:.0f}</div>
+                <div class="clean-kpi-sub">{chronic_total_28d:.0f} load / 4 wks</div>
             </div>
             <div class="clean-kpi-card">
                 <div class="clean-kpi-label">Acute:Chronic Ratio</div>
-                <div class="clean-kpi-val" style="color: #38BDF8;">{acwr:.2f}</div>
-                <div class="clean-kpi-sub">ACWR ratio</div>
+                <div class="clean-kpi-val" style="color: #38BDF8;">{acwr_display}</div>
+                <div class="clean-kpi-sub">sweet spot: 0.8 – 1.3</div>
             </div>
             <div class="clean-kpi-card">
                 <div class="clean-kpi-label">Form Status</div>
-                <div class="clean-kpi-val">{form_status}</div>
-                <div class="clean-kpi-sub">training stimulus</div>
+                <div class="clean-kpi-val" style="color: {form_color};">{form_status}</div>
+                <div class="clean-kpi-sub">all-sport load stimulus</div>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
-    # Weekly Load Trends Chart
-    if weekly_trends:
-        w_tr_df = pd.DataFrame(weekly_trends)
+    # Multi-Sport Weekly Load Trends Chart (uses all activities if window has < 2 weeks)
+    from src.analytics.performance import get_performance_analytics as _get_perf_analytics
+    wms_window = performance_analytics.get("weekly_multi_sport", [])
+    window_weeks = {r["week"] for r in wms_window}
+    if len(window_weeks) >= 2:
+        load_source = wms_window
+        load_subtitle = "Total ICU training load across all sports (selected window)"
+    else:
+        load_source = _get_perf_analytics(all_activities).get("weekly_multi_sport", [])
+        load_subtitle = "Total ICU training load across all sports (all-time trend)"
+
+    if load_source:
+        agg_load = {}
+        for row in load_source:
+            wk = row["week"]
+            if wk not in agg_load:
+                agg_load[wk] = {"week": wk, "training_load": 0.0, "sessions": 0, "hours": 0.0, "distance_km": 0.0}
+            agg_load[wk]["training_load"] += row.get("load") or 0
+            agg_load[wk]["sessions"] += row.get("sessions") or 0
+            agg_load[wk]["hours"] += row.get("hours") or 0
+            agg_load[wk]["distance_km"] += row.get("distance_km") or 0
+        w_tr_df = pd.DataFrame(sorted(agg_load.values(), key=lambda x: x["week"]))
+        st.markdown(f"#### 📈 Multi-Sport Weekly Load Trends")
+        st.caption(load_subtitle)
         c_load = alt.Chart(w_tr_df).mark_area(
             line={"color": "#2DD4BF", "strokeWidth": 2},
-            color="rgba(45, 212, 191, 0.12)"
+            color="rgba(45, 212, 191, 0.14)",
+            point={"color": "#2DD4BF", "size": 45},
         ).encode(
             x=alt.X("week:N", title="Training Week", axis=alt.Axis(labelAngle=-45)),
-            y=alt.Y("training_load:Q", title="ICU Training Load"),
-            tooltip=["week:N", "training_load:Q", "sessions:Q"],
-        ).properties(height=200)
-        st.altair_chart(apply_forest_chart_theme(c_load, height=200), use_container_width=True)
+            y=alt.Y("training_load:Q", title="Total ICU Training Load"),
+            tooltip=[
+                alt.Tooltip("week:N", title="Week"),
+                alt.Tooltip("training_load:Q", title="Total Load", format=".0f"),
+                alt.Tooltip("sessions:Q", title="Sessions"),
+                alt.Tooltip("hours:Q", title="Active Hours", format=".2f"),
+                alt.Tooltip("distance_km:Q", title="Distance (km)", format=".2f"),
+            ],
+        ).properties(height=220)
+        st.altair_chart(apply_forest_chart_theme(c_load, height=220), use_container_width=True)
+    else:
+        st.info("No weekly training load data available yet.")
 
     # Personal Records
     st.markdown("#### 🏆 Personal Records")
