@@ -40,33 +40,32 @@ from src.analytics.summary import training_summary
 # ============================================================
 
 st.set_page_config(
-    page_title="Personal Fitness & Training Dashboard",
-    page_icon="⚡",
+    page_title="Training Dashboard",
+    page_icon="●",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
 
 # ============================================================
-# SOOTHING NORDIC DUSK ATHLETIC DESIGN SYSTEM (CSS)
+# DARK MINIMAL DESIGN SYSTEM (CSS)
 # ============================================================
 
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
 
     :root {
-        --bg-main: #0C1017;
-        --bg-card: #141B26;
-        --bg-card-hover: #182232;
-        --bg-surface-elevated: #1A2436;
+        --bg-main: #09090B;
+        --bg-card: #0F0F12;
+        --bg-card-hover: #141418;
+        --bg-surface-elevated: #18181B;
         --border-subtle: rgba(255, 255, 255, 0.06);
-        --border-card: #1E283A;
+        --border-card: #1F1F23;
         --border-focus: #2DD4BF;
-        
+
         --color-brand: #2DD4BF;
-        --color-brand-glow: rgba(45, 212, 191, 0.15);
         --color-swim: #38BDF8;
         --color-ride: #34D399;
         --color-run: #FB7185;
@@ -76,16 +75,17 @@ st.markdown(
         --color-ows: #0EA5E9;
         --color-hiit: #E879F9;
         --color-sleep: #A78BFA;
-        
-        --text-primary: #F1F5F9;
-        --text-secondary: #94A3B8;
-        --text-muted: #64748B;
+
+        --text-primary: #FAFAFA;
+        --text-secondary: #A1A1AA;
+        --text-muted: #71717A;
     }
 
     html, body, [data-testid="stAppViewContainer"] {
-        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        background: #0C1017 !important;
-        color: #F1F5F9;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #09090B !important;
+        color: #FAFAFA;
+        -webkit-font-smoothing: antialiased;
     }
 
     /* Preserve Streamlit Icons */
@@ -100,38 +100,38 @@ st.markdown(
         font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', 'Material Icons' !important;
     }
 
-    /* Hide Streamlit default header, decoration bar, and menus */
-    [data-testid="stHeader"], header[data-testid="stHeader"] {
+    /* Hide Streamlit default chrome */
+    [data-testid="stHeader"], header[data-testid="stHeader"],
+    [data-testid="stDecoration"], #MainMenu, footer {
         display: none !important;
         height: 0px !important;
         min-height: 0px !important;
     }
-    [data-testid="stDecoration"] {
-        display: none !important;
-    }
-    #MainMenu, footer {
-        display: none !important;
-    }
 
-    /* Main Container Spacing */
+    /* Calm, centered layout with generous whitespace */
     .block-container {
-        padding-top: 1.4rem !important;
-        padding-bottom: 3.5rem !important;
+        padding-top: 2rem !important;
+        padding-bottom: 4rem !important;
         padding-left: 2rem !important;
         padding-right: 2rem !important;
-        max-width: 1550px !important;
+        max-width: 1180px !important;
         margin: 0 auto;
     }
 
     /* Headings */
     h1, h2, h3, h4, h5, h6 {
-        font-family: 'Plus Jakarta Sans', sans-serif !important;
-        color: #F1F5F9 !important;
-        font-weight: 700 !important;
+        font-family: 'Inter', sans-serif !important;
+        color: #FAFAFA !important;
+        font-weight: 600 !important;
         letter-spacing: -0.02em;
     }
+    h4 {
+        font-size: 0.95rem !important;
+        margin-top: 1.5rem !important;
+        margin-bottom: 0.65rem !important;
+    }
 
-    /* Top Brand Header */
+    /* Minimal Top Brand Header */
     .brand-header {
         display: flex;
         justify-content: space-between;
@@ -139,119 +139,121 @@ st.markdown(
         flex-wrap: wrap;
         gap: 16px;
         margin-bottom: 12px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
     .brand-identity {
         display: flex;
-        align-items: center;
-        gap: 12px;
+        align-items: baseline;
+        gap: 10px;
+        padding-top: 6px;
     }
     .brand-logo-badge {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #2DD4BF 0%, #0D9488 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
-        box-shadow: 0 0 16px rgba(45, 212, 191, 0.2);
+        display: none;
     }
     .brand-title {
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: #F1F5F9;
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #FAFAFA;
         margin: 0;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.025em;
     }
     .brand-subtitle {
-        font-size: 0.76rem;
-        color: #8E9DAE;
-        font-weight: 500;
+        font-size: 0.78rem;
+        color: #71717A;
+        font-weight: 400;
         margin: 0;
     }
 
-    /* Soothing Telemetry Status Pill */
+    /* Quiet inline status line */
+    .status-line {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.75rem;
+        color: #71717A;
+        padding: 6px 0 14px 0;
+    }
+    .status-line strong {
+        color: #A1A1AA;
+        font-weight: 500;
+    }
+    .status-sep {
+        color: #27272A;
+    }
     .status-pill {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 5px 12px;
-        border-radius: 999px;
+        padding: 0;
         font-size: 0.75rem;
-        font-weight: 600;
-        background: #141B26;
-        border: 1px solid #1E283A;
-        color: #CBD5E1;
+        font-weight: 400;
+        background: transparent;
+        border: none;
+        color: #A1A1AA;
     }
     .live-dot {
         width: 6px;
         height: 6px;
         border-radius: 50%;
         background: #2DD4BF;
-        box-shadow: 0 0 6px rgba(45, 212, 191, 0.6);
         display: inline-block;
     }
 
-    /* Card Containers */
+    /* Flat hairline cards (no shadows, no glow) */
     .f-card {
-        background: #141B26;
-        border: 1px solid #1E283A;
-        border-radius: 14px;
-        padding: 18px 22px;
-        margin-bottom: 16px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-        transition: border-color 0.15s ease, background 0.15s ease;
+        background: #0F0F12;
+        border: 1px solid #1F1F23;
+        border-radius: 10px;
+        padding: 18px 20px;
+        margin-bottom: 14px;
+        transition: border-color 0.15s ease;
     }
     .f-card:hover {
-        border-color: #29374E;
+        border-color: #27272A;
     }
 
     .f-card-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 12px;
+        margin-bottom: 8px;
     }
     .f-card-title {
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: #F1F5F9;
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: #FAFAFA;
         margin: 0;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.015em;
     }
     .f-card-subtitle {
         font-size: 0.78rem;
-        color: #8E9DAE;
-        font-weight: 500;
+        color: #71717A;
+        font-weight: 400;
         margin-top: 2px;
     }
 
-    /* Unified Modern KPI Grid */
+    /* Unified Minimal KPI Grid */
     .kpi-row-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-        gap: 12px;
+        gap: 10px;
         margin-bottom: 18px;
     }
     .clean-kpi-card {
-        background: #141B26;
-        border: 1px solid #1E283A;
-        border-radius: 12px;
-        padding: 14px 16px;
+        background: #0F0F12;
+        border: 1px solid #1F1F23;
+        border-radius: 10px;
+        padding: 16px 18px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        min-height: 94px;
-        transition: all 0.15s ease;
+        min-height: 88px;
+        transition: border-color 0.15s ease;
     }
     .clean-kpi-card:hover {
-        border-color: #29374E;
-        background: #172130;
+        border-color: #27272A;
     }
     .clean-kpi-top {
         display: flex;
@@ -259,142 +261,169 @@ st.markdown(
         align-items: center;
     }
     .clean-kpi-label {
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: #8E9DAE;
+        font-size: 0.68rem;
+        font-weight: 500;
+        color: #71717A;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.06em;
     }
     .clean-kpi-icon {
-        font-size: 0.9rem;
+        display: none;
     }
     .clean-kpi-val {
         font-family: 'JetBrains Mono', monospace;
         font-size: 1.45rem;
-        font-weight: 700;
-        color: #F1F5F9;
-        line-height: 1.15;
+        font-weight: 600;
+        color: #FAFAFA;
+        line-height: 1.2;
         letter-spacing: -0.03em;
-        margin: 3px 0 1px 0;
+        margin: 6px 0 2px 0;
     }
     .clean-kpi-sub {
         font-size: 0.72rem;
-        color: #64748B;
-        font-weight: 500;
+        color: #71717A;
+        font-weight: 400;
     }
 
-    /* Sport Summary Cards */
+    /* Flat Sport Summary Cards */
     .sport-summary-card {
-        background: #141B26;
-        border: 1px solid #1E283A;
-        border-radius: 12px;
+        background: #0F0F12;
+        border: 1px solid #1F1F23;
+        border-radius: 10px;
         padding: 16px 18px;
-        transition: transform 0.15s ease, border-color 0.15s ease;
+        transition: border-color 0.15s ease;
     }
     .sport-summary-card:hover {
-        transform: translateY(-2px);
-        border-color: #29374E;
+        border-color: #27272A;
+    }
+    .sport-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
     }
 
-    /* Soothing Streamlit Tab Navigation Bar */
+    /* Quiet Underline Tab Navigation */
     [data-baseweb="tab-list"] {
-        gap: 6px !important;
+        gap: 20px !important;
         overflow-x: auto !important;
         flex-wrap: nowrap !important;
         -webkit-overflow-scrolling: touch !important;
-        padding-bottom: 8px !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-        margin-bottom: 18px !important;
+        padding-bottom: 0 !important;
+        border-bottom: 1px solid #1F1F23 !important;
+        margin-bottom: 24px !important;
     }
     [data-baseweb="tab"] {
-        padding: 7px 14px !important;
-        font-size: 0.84rem !important;
-        font-weight: 600 !important;
+        padding: 10px 2px 11px 2px !important;
+        font-size: 0.85rem !important;
+        font-weight: 500 !important;
         white-space: nowrap !important;
-        border-radius: 8px !important;
+        border-radius: 0 !important;
         background: transparent !important;
-        border: 1px solid transparent !important;
-        color: #8E9DAE !important;
-        min-height: 36px !important;
-        transition: all 0.15s ease !important;
+        border: none !important;
+        border-bottom: 2px solid transparent !important;
+        color: #71717A !important;
+        min-height: 40px !important;
+        transition: color 0.15s ease !important;
     }
     [data-baseweb="tab"]:hover {
-        background: #172130 !important;
-        color: #CBD5E1 !important;
+        background: transparent !important;
+        color: #D4D4D8 !important;
     }
     [data-baseweb="tab"][aria-selected="true"] {
-        background: #172130 !important;
-        color: #2DD4BF !important;
-        border-color: #1E283A !important;
+        background: transparent !important;
+        color: #FAFAFA !important;
         border-bottom: 2px solid #2DD4BF !important;
     }
+    [data-baseweb="tab-highlight"] {
+        display: none !important;
+    }
 
-    /* Sport Badge Chips (Muted & Restorative) */
+    /* Understated Sport Badge Chips */
     .sport-chip {
         display: inline-flex;
         align-items: center;
         gap: 5px;
         padding: 2px 8px;
-        border-radius: 6px;
-        font-size: 0.74rem;
-        font-weight: 600;
+        border-radius: 999px;
+        font-size: 0.71rem;
+        font-weight: 500;
+        background: #18181B;
+        color: #A1A1AA !important;
+        border: 1px solid #27272A;
     }
-    .chip-swim { background: rgba(56, 189, 248, 0.1); color: #38BDF8 !important; border: 1px solid rgba(56, 189, 248, 0.22); }
-    .chip-ride { background: rgba(52, 211, 153, 0.1); color: #34D399 !important; border: 1px solid rgba(52, 211, 153, 0.22); }
-    .chip-walk { background: rgba(251, 191, 36, 0.1); color: #FBBF24 !important; border: 1px solid rgba(251, 191, 36, 0.22); }
-    .chip-run { background: rgba(251, 113, 133, 0.1); color: #FB7185 !important; border: 1px solid rgba(251, 113, 133, 0.22); }
-    .chip-workout { background: rgba(167, 139, 250, 0.1); color: #A78BFA !important; border: 1px solid rgba(167, 139, 250, 0.22); }
-    .chip-pickleball { background: rgba(251, 146, 60, 0.1); color: #FB923C !important; border: 1px solid rgba(251, 146, 60, 0.22); }
-    .chip-hike { background: rgba(217, 119, 6, 0.12); color: #F59E0B !important; border: 1px solid rgba(217, 119, 6, 0.28); }
-    .chip-ows { background: rgba(14, 165, 233, 0.12); color: #38BDF8 !important; border: 1px solid rgba(14, 165, 233, 0.28); }
-    .chip-hiit { background: rgba(232, 121, 249, 0.1); color: #E879F9 !important; border: 1px solid rgba(232, 121, 249, 0.24); }
-    .chip-rest { background: #1E283A; color: #8E9DAE !important; }
+    .chip-swim { color: #38BDF8 !important; }
+    .chip-ride { color: #34D399 !important; }
+    .chip-walk { color: #FBBF24 !important; }
+    .chip-run { color: #FB7185 !important; }
+    .chip-workout { color: #A78BFA !important; }
+    .chip-pickleball { color: #FB923C !important; }
+    .chip-hike { color: #F59E0B !important; }
+    .chip-ows { color: #38BDF8 !important; }
+    .chip-hiit { color: #E879F9 !important; }
+    .chip-rest { color: #71717A !important; }
 
-    /* Buttons */
+    /* Quiet Ghost Buttons */
     button[kind="primary"], button[kind="secondary"], .stButton > button {
-        min-height: 36px !important;
-        font-size: 0.84rem !important;
-        font-weight: 600 !important;
+        min-height: 34px !important;
+        font-size: 0.8rem !important;
+        font-weight: 500 !important;
         border-radius: 8px !important;
-        background: #141B26 !important;
-        border: 1px solid #1E283A !important;
-        color: #F1F5F9 !important;
-        transition: all 0.15s ease !important;
+        background: transparent !important;
+        border: 1px solid #27272A !important;
+        color: #D4D4D8 !important;
+        transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease !important;
     }
     .stButton > button:hover {
-        border-color: #2DD4BF !important;
-        color: #2DD4BF !important;
+        background: #141418 !important;
+        border-color: #3F3F46 !important;
+        color: #FAFAFA !important;
     }
 
-    /* Expanders */
+    /* Flat Expanders */
     [data-testid="stExpander"] {
-        background: #141B26 !important;
-        border: 1px solid #1E283A !important;
+        background: #0F0F12 !important;
+        border: 1px solid #1F1F23 !important;
         border-radius: 10px !important;
         margin-bottom: 8px !important;
     }
 
+    /* Clean Selectboxes & Inputs */
+    [data-baseweb="select"] > div {
+        background: #0F0F12 !important;
+        border-color: #1F1F23 !important;
+        border-radius: 8px !important;
+        font-size: 0.82rem !important;
+    }
+
     /* Dataframes */
     [data-testid="stDataFrame"] {
-        border: 1px solid #1E283A !important;
+        border: 1px solid #1F1F23 !important;
         border-radius: 10px !important;
         overflow: hidden !important;
+    }
+
+    /* Subtle Horizontal Rules */
+    hr {
+        border-color: #1F1F23 !important;
+        margin: 1.25rem 0 !important;
     }
 
     /* Responsive adjustments */
     @media (max-width: 768px) {
         .block-container {
-            padding-top: 1rem !important;
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
+            padding-top: 1.2rem !important;
+            padding-left: 0.9rem !important;
+            padding-right: 0.9rem !important;
         }
         .kpi-row-grid {
             grid-template-columns: repeat(2, 1fr) !important;
             gap: 8px !important;
         }
         .clean-kpi-card {
-            padding: 10px 12px !important;
-            min-height: 80px !important;
+            padding: 12px 14px !important;
+            min-height: 78px !important;
         }
         .clean-kpi-val {
             font-size: 1.25rem !important;
@@ -492,20 +521,20 @@ def apply_forest_chart_theme(chart, height=240):
     return (
         chart.properties(height=height)
         .configure_axis(
-            labelColor="#8E9DAE",
-            titleColor="#8E9DAE",
+            labelColor="#71717A",
+            titleColor="#71717A",
             labelFontSize=10,
-            titleFontSize=11,
+            titleFontSize=10,
             titleFontWeight="normal",
             gridColor="rgba(255, 255, 255, 0.04)",
-            domainColor="#1E283A",
-            tickColor="#1E283A",
+            domainColor="transparent",
+            tickColor="transparent",
         )
         .configure_legend(
-            labelColor="#CBD5E1",
-            titleColor="#8E9DAE",
+            labelColor="#A1A1AA",
+            titleColor="#71717A",
             labelFontSize=10,
-            titleFontSize=11,
+            titleFontSize=10,
         )
         .configure_view(
             strokeWidth=0
@@ -597,17 +626,13 @@ is_night_cutoff = now_hour >= 21
 top_c1, top_c2, top_c3 = st.columns([5, 3, 3])
 
 with top_c1:
-    st.markdown(
+    render_html(
         """
         <div class="brand-identity">
-            <div class="brand-logo-badge">⚡</div>
-            <div>
-                <div class="brand-title">ATHLETIC INTELLIGENCE</div>
-                <div class="brand-subtitle">Garmin Forerunner 965 &amp; Strava Telemetry</div>
-            </div>
+            <div class="brand-title">Training</div>
+            <div class="brand-subtitle">Intervals.icu &amp; Strava</div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 with top_c2:
@@ -633,9 +658,9 @@ with top_c3:
         "Data Source",
         options=["all", "intervals", "strava"],
         format_func=lambda x: {
-            "all": "⚡ Merged (Intervals + Strava)",
-            "intervals": "🟢 Intervals.icu / Garmin",
-            "strava": "🟠 Strava Archive",
+            "all": "All Sources",
+            "intervals": "Intervals.icu",
+            "strava": "Strava",
         }[x],
         index=0,
         label_visibility="collapsed",
@@ -739,72 +764,60 @@ total_time_all = sum(s.get("moving_time_min", 0) for s in summary.values())
 total_load_all = sum(s.get("training_load", 0) for s in summary.values())
 total_cals_all = sum(a.get("calories", 0) for a in activities if a.get("calories"))
 
-# Status Pill Bar (Live API State + Quick Refresh)
+# Quiet inline status bar + subtle Sync action
 latest_act_date = max((str(a.get("date", ""))[:10] for a in all_activities if a.get("date")), default=None)
 latest_act_label = format_date_clean(latest_act_date) if latest_act_date else "No data"
 
 if api_status == "connected":
-    status_label = "Intervals.icu Live"
-    dot_style = "background: #2DD4BF; box-shadow: 0 0 6px rgba(45, 212, 191, 0.6);"
+    status_label = "Live"
+    dot_style = "background: #2DD4BF;"
 elif api_status == "cache":
-    status_label = "Local Cache (Offline)"
-    dot_style = "background: #FBBF24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.5);"
+    status_label = "Cached"
+    dot_style = "background: #FBBF24;"
 else:
     status_label = "Offline"
-    dot_style = "background: #FB7185; box-shadow: 0 0 6px rgba(251, 113, 133, 0.5);"
+    dot_style = "background: #FB7185;"
 
-status_col, refresh_col = st.columns([9, 1.4])
+status_col, refresh_col = st.columns([9, 1.1])
 with status_col:
     render_html(
         f"""
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px 0;">
-            <div class="status-pill">
-                <span class="live-dot" style="{dot_style}"></span> {status_label}
-            </div>
-            <div class="status-pill">
-                Latest: <strong>{latest_act_label}</strong>
-            </div>
-            <div class="status-pill">
-                Strava: <strong>{tot_strava}</strong>
-            </div>
-            <div class="status-pill" style="color: #2DD4BF;">
-                Activities: <strong>{len(activities)}</strong>
-            </div>
+        <div class="status-line">
+            <span class="live-dot" style="{dot_style}"></span>
+            <span>{status_label}</span>
+            <span class="status-sep">/</span>
+            <span>Latest <strong>{latest_act_label}</strong></span>
+            <span class="status-sep">/</span>
+            <span><strong>{len(activities)}</strong> activities</span>
+            <span class="status-sep">/</span>
+            <span>Strava <strong>{tot_strava}</strong></span>
         </div>
         """
     )
 with refresh_col:
-    if st.button("↻ Sync", key="top_sync_btn", use_container_width=True, help="Clear cache and re-fetch latest data from Intervals.icu"):
+    if st.button("Sync", key="top_sync_btn", use_container_width=True, help="Clear cache and refresh from Intervals.icu"):
         st.cache_data.clear()
         st.rerun()
 
 
 # ============================================================
-# STREAMLINED NAVIGATION TABS (10 FOCUSED TABS)
+# MINIMAL NAVIGATION TABS (6 CLEAN GROUPS)
 # ============================================================
 
 (
     tab_today,
     tab_overview,
-    tab_swimming,
-    tab_running,
-    tab_cycling,
-    tab_walking,
+    tab_sports,
     tab_sleep,
     tab_calendar,
     tab_analytics,
-    tab_settings,
 ) = st.tabs([
-    "☀️ Today",
-    "👁️ Overview",
-    "🏊 Swimming",
-    "🏃 Running",
-    "🚴 Cycling",
-    "🚶 Walking",
-    "😴 Sleep & Recovery",
-    "📅 Calendar & Planner",
-    "📊 Analytics & Load",
-    "⚙️ Settings",
+    "Today",
+    "Overview",
+    "Sports",
+    "Recovery",
+    "Planner",
+    "Analytics",
 ])
 
 
@@ -855,7 +868,7 @@ with tab_today:
             <div class="f-card-header" style="margin-bottom: 12px;">
                 <div>
                     <div style="font-size: 0.72rem; font-weight: 700; color: #8E9DAE; text-transform: uppercase; letter-spacing: 0.04em;">
-                        ☀️ DAILY READINESS &amp; TELEMETRY · {today_formatted}
+                        DAILY READINESS · {today_formatted}
                     </div>
                     <div class="f-card-title" style="margin-top: 2px;">
                         Today's Recovery Status: <span style="color: {readiness_color};">{readiness_status}</span>
@@ -868,22 +881,22 @@ with tab_today:
             </div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
                 <div class="clean-kpi-card" style="min-height: 80px; padding: 12px 14px;">
-                    <div class="clean-kpi-label">🛌 Sleep Duration</div>
+                    <div class="clean-kpi-label">Sleep Duration</div>
                     <div class="clean-kpi-val" style="font-size: 1.35rem;">{dur_display}</div>
                     <div class="clean-kpi-sub">Overnight log</div>
                 </div>
                 <div class="clean-kpi-card" style="min-height: 80px; padding: 12px 14px;">
-                    <div class="clean-kpi-label">🎯 Sleep Score</div>
+                    <div class="clean-kpi-label">Sleep Score</div>
                     <div class="clean-kpi-val" style="font-size: 1.35rem; color: #38BDF8;">{f"{t_sleep_score:.0f}" if t_sleep_score else "—"}<span style="font-size: 0.8rem; color: #64748B;">/100</span></div>
                     <div class="clean-kpi-sub">Quality index</div>
                 </div>
                 <div class="clean-kpi-card" style="min-height: 80px; padding: 12px 14px;">
-                    <div class="clean-kpi-label">💓 Overnight HRV</div>
+                    <div class="clean-kpi-label">Overnight HRV</div>
                     <div class="clean-kpi-val" style="font-size: 1.35rem; color: #2DD4BF;">{f"{t_hrv:.0f}" if t_hrv else "—"}<span style="font-size: 0.8rem; color: #64748B;"> ms</span></div>
                     <div class="clean-kpi-sub">Autonomic tone</div>
                 </div>
                 <div class="clean-kpi-card" style="min-height: 80px; padding: 12px 14px;">
-                    <div class="clean-kpi-label">❤️ Resting HR</div>
+                    <div class="clean-kpi-label">Resting HR</div>
                     <div class="clean-kpi-val" style="font-size: 1.35rem; color: #FB7185;">{f"{t_rhr:.0f}" if t_rhr else "—"}<span style="font-size: 0.8rem; color: #64748B;"> bpm</span></div>
                     <div class="clean-kpi-sub">Basal heart rate</div>
                 </div>
@@ -895,7 +908,7 @@ with tab_today:
 
     # 2. Today's Completed Activity (if any)
     if today_acts:
-        st.markdown("#### ⚡ Today's Completed Telemetry")
+        st.markdown("#### Completed Today")
         for a in today_acts:
             sp = a.get("sport", "Workout")
             d_km = a.get("distance_km") or 0.0
@@ -912,7 +925,7 @@ with tab_today:
 
             st.markdown(
                 f"""
-                <div class="f-card" style="border-left: 3px solid #2DD4BF; padding: 16px 20px; margin-bottom: 14px;">
+                <div class="f-card" style="padding: 16px 20px; margin-bottom: 14px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                         <div>
                             <span class="sport-chip {get_sport_chip_class(sp)}">{get_sport_icon(sp)} {sp}</span>
@@ -940,19 +953,19 @@ with tab_today:
     w_sets = active_workout.get("sets", [])
     is_sched = bool(active_workout.get("planned_date"))
 
-    st.markdown("#### 🎯 Today's Workout Focus")
+    st.markdown("#### Today's Focus")
     st.markdown(
         f"""
-        <div class="f-card" style="border-left: 3px solid #38BDF8; margin-bottom: 16px;">
+        <div class="f-card" style="margin-bottom: 16px;">
             <div class="f-card-header" style="margin-bottom: 8px;">
                 <div>
-                    <span class="sport-chip chip-swim">{'📅 Scheduled Plan' if is_sched else '🤖 AI Recommendation'}</span>
+                    <span class="sport-chip chip-swim">{'Scheduled' if is_sched else 'Recommended'}</span>
                     <div class="f-card-title" style="margin-top: 6px; font-size: 1.15rem;">
                         {w_type} Session · {w_dist:,}m ({w_dist // 25} Laps)
                     </div>
                 </div>
                 <div style="font-size: 0.82rem; color: #8E9DAE; font-weight: 600;">
-                    ⏱️ {w_dur}
+                    {w_dur}
                 </div>
             </div>
             <div style="font-size: 0.84rem; color: #94A3B8; margin-bottom: 14px;">
@@ -1007,44 +1020,31 @@ with tab_today:
 
 with tab_overview:
     # 1. Clean KPI Strip
-    st.markdown(
+    render_html(
         f"""
         <div class="kpi-row-grid">
             <div class="clean-kpi-card">
-                <div class="clean-kpi-top">
-                    <span class="clean-kpi-label">Total Distance</span>
-                    <span class="clean-kpi-icon">📍</span>
-                </div>
-                <div class="clean-kpi-val">{total_dist_all:.1f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
-                <div class="clean-kpi-sub">{len(activities)} total activities</div>
+                <div class="clean-kpi-label">Distance</div>
+                <div class="clean-kpi-val">{total_dist_all:.1f} <span style="font-size: 0.78rem; color: #71717A; font-weight: 400;">km</span></div>
+                <div class="clean-kpi-sub">{len(activities)} activities</div>
             </div>
             <div class="clean-kpi-card">
-                <div class="clean-kpi-top">
-                    <span class="clean-kpi-label">Active Time</span>
-                    <span class="clean-kpi-icon">⏱️</span>
-                </div>
-                <div class="clean-kpi-val">{total_time_all / 60:.1f} <span style="font-size: 0.8rem; color: #64748B;">hrs</span></div>
-                <div class="clean-kpi-sub">{total_time_all:.0f} moving mins</div>
+                <div class="clean-kpi-label">Active Time</div>
+                <div class="clean-kpi-val">{total_time_all / 60:.1f} <span style="font-size: 0.78rem; color: #71717A; font-weight: 400;">hrs</span></div>
+                <div class="clean-kpi-sub">{total_time_all:.0f} min moving</div>
             </div>
             <div class="clean-kpi-card">
-                <div class="clean-kpi-top">
-                    <span class="clean-kpi-label">Training Load</span>
-                    <span class="clean-kpi-icon">⚡</span>
-                </div>
+                <div class="clean-kpi-label">Training Load</div>
                 <div class="clean-kpi-val">{total_load_all:.0f}</div>
-                <div class="clean-kpi-sub">ICU load accumulation</div>
+                <div class="clean-kpi-sub">ICU load</div>
             </div>
             <div class="clean-kpi-card">
-                <div class="clean-kpi-top">
-                    <span class="clean-kpi-label">Active Energy</span>
-                    <span class="clean-kpi-icon">🔥</span>
-                </div>
-                <div class="clean-kpi-val">{total_cals_all:,} <span style="font-size: 0.8rem; color: #64748B;">kcal</span></div>
-                <div class="clean-kpi-sub">Verified energy burned</div>
+                <div class="clean-kpi-label">Energy</div>
+                <div class="clean-kpi-val">{total_cals_all:,} <span style="font-size: 0.78rem; color: #71717A; font-weight: 400;">kcal</span></div>
+                <div class="clean-kpi-sub">active burn</div>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     # 2. Multi-Sport Breakdown (Core 4 + dynamic cards for any other sport in the window)
@@ -1069,13 +1069,13 @@ with tab_overview:
         if elapsed_min > moving_min * 1.25 and elapsed_min > 0:
             time_note += f" ({format_duration_hm(elapsed_min)} total)"
         return (
-            f'<div class="sport-summary-card" style="border-top: 3px solid {cfg["color"]};">'
-            '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
-            f'<span style="font-size: 0.88rem; font-weight: 700; color: {cfg["color"]};">{cfg["icon"]} {label}</span>'
-            f'<span class="sport-chip {cfg["chip"]}">{sessions} sessions</span>'
+            '<div class="sport-summary-card">'
+            '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">'
+            f'<span style="display: inline-flex; align-items: center; gap: 7px; font-size: 0.82rem; font-weight: 500; color: #A1A1AA;"><span class="sport-dot" style="background: {cfg["color"]};"></span>{label}</span>'
+            f'<span style="font-size: 0.72rem; color: #71717A;">{sessions}</span>'
             '</div>'
-            f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{headline_val}</div>'
-            f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{time_note} · {metric_text} · Last: {format_days_ago(last_days)}</div>'
+            f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.4rem; font-weight: 600; color: #FAFAFA; letter-spacing: -0.03em;">{headline_val}</div>'
+            f'<div style="font-size: 0.73rem; color: #71717A; margin-top: 6px;">{time_note} · {metric_text} · {format_days_ago(last_days)}</div>'
             '</div>'
         )
 
@@ -1108,12 +1108,10 @@ with tab_overview:
     weekly_multi_sport = performance_analytics.get("weekly_multi_sport", [])
     render_html(
         """
-        <div class="f-card">
-            <div class="f-card-header">
-                <div>
-                    <div class="f-card-title">📈 Multi-Discipline Weekly Progression</div>
-                    <div class="f-card-subtitle">Weekly training breakdown segmented by sport &amp; discipline (switch to Time or Load to include HIIT &amp; court sports)</div>
-                </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 1.4rem 0 0.4rem 0;">
+            <div>
+                <div style="font-size: 0.95rem; font-weight: 600; color: #FAFAFA;">Weekly Progression</div>
+                <div style="font-size: 0.75rem; color: #71717A;">Segmented by sport</div>
             </div>
         </div>
         """
@@ -1169,7 +1167,7 @@ with tab_overview:
     # 4. Planned & Scheduled Sessions Management
     saved_plans_overview = get_plans()
     if saved_plans_overview:
-        st.markdown(f"#### 📅 Scheduled Sessions & Planned Workouts ({len(saved_plans_overview)})")
+        st.markdown(f"#### Scheduled Sessions ({len(saved_plans_overview)})")
         for p_idx, p_item in enumerate(saved_plans_overview):
             p_id = p_item.get("plan_id") or p_item.get("id") or str(uuid.uuid4())
             p_sport = p_item.get("sport", "Swim")
@@ -1183,15 +1181,15 @@ with tab_overview:
 
             st.markdown(
                 f"""
-                <div class="f-card" style="border-left: 3px solid #38BDF8; margin-bottom: 10px; padding: 14px 18px;">
+                <div class="f-card" style="margin-bottom: 10px; padding: 14px 18px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                         <div>
                             <span class="sport-chip {get_sport_chip_class(p_sport)}">{get_sport_icon(p_sport)} {p_sport}</span>
                             <span style="font-weight: 700; font-size: 1.0rem; color: #F1F5F9; margin-left: 6px;">{p_type} Session · {p_dist:,}m</span>
-                            <span style="font-size: 0.8rem; color: #8E9DAE; margin-left: 8px;">📅 {p_date_formatted}</span>
+                            <span style="font-size: 0.8rem; color: #8E9DAE; margin-left: 8px;">{p_date_formatted}</span>
                         </div>
                         <div style="font-size: 0.82rem; color: #8E9DAE; font-weight: 600;">
-                            ⏱️ {p_dur}
+                            {p_dur}
                         </div>
                     </div>
                     <div style="font-size: 0.8rem; color: #94A3B8; margin-top: 6px;">
@@ -1203,23 +1201,23 @@ with tab_overview:
             )
             col_act1, col_act2, _ = st.columns([1.5, 2, 6])
             with col_act1:
-                if st.button("🗑️ Delete Session", key=f"del_plan_ov_{p_id}_{p_idx}", use_container_width=True):
+                if st.button("Delete", key=f"del_plan_ov_{p_id}_{p_idx}", use_container_width=True):
                     delete_plan(p_id)
                     st.success("Session deleted.")
                     st.rerun()
             with col_act2:
-                with st.expander("🔍 View Sets", expanded=False):
+                with st.expander("View sets", expanded=False):
                     for j, s in enumerate(p_sets):
                         st.markdown(f"- **Set {j+1}:** `{s.get('reps', 1)} × {s.get('distance', 100)}m` — `{s.get('stroke_pattern', s.get('stroke', 'Freestyle'))}` · Pace: `{s.get('pace', 'Target')}` · Rest: `{s.get('rest', 'None')}`")
 
         if len(saved_plans_overview) > 1:
-            if st.button("🗑️ Clear All Scheduled Sessions", key="clear_all_plans_ov"):
+            if st.button("Clear all scheduled", key="clear_all_plans_ov"):
                 clear_plans()
                 st.warning("All scheduled sessions cleared.")
                 st.rerun()
 
     # 5. Recent Activities Feed
-    st.markdown("#### 📋 Recent Activities Log")
+    st.markdown("#### Recent Activities")
     if activities:
         recent_rows = []
         for a in activities[:12]:
@@ -1238,8 +1236,8 @@ with tab_overview:
 
             recent_rows.append({
                 "Date": format_date_clean(a.get("date")),
-                "Sport": f"{get_sport_icon(sp)} {sp}",
-                "Activity Name": a.get("name", "Workout"),
+                "Sport": get_sport_label(sp),
+                "Activity": a.get("name", "Workout"),
                 "Distance": f"{d_km:.2f} km" if d_km > 0 else "—",
                 "Duration": format_duration_hm(dur_m),
                 "Pace / Speed": pace_speed,
@@ -1250,329 +1248,338 @@ with tab_overview:
 
 
 # ============================================================
-# TAB 3: 🏊 SWIMMING
+# TAB 3: SPORTS (Swimming / Running / Cycling / Walking)
 # ============================================================
 
-with tab_swimming:
-    swim_activities = [a for a in activities if a.get("sport") == "Swim"]
-    sw_dist = sum(s.get("distance_km") or 0.0 for s in swim_activities)
-    sw_time = sum(s.get("moving_time_min") or 0.0 for s in swim_activities)
-    sw_hrs = [s["avg_hr"] for s in swim_activities if s.get("avg_hr")]
-    sw_avg_hr = round(sum(sw_hrs) / len(sw_hrs)) if sw_hrs else None
+with tab_sports:
+    tab_swimming, tab_running, tab_cycling, tab_walking = st.tabs([
+        "Swimming",
+        "Running",
+        "Cycling",
+        "Walking",
+    ])
 
-    # Swim KPIs
-    st.markdown(
-        f"""
-        <div class="kpi-row-grid">
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Swim Distance</div>
-                <div class="clean-kpi-val" style="color: #38BDF8;">{sw_dist:.2f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
-                <div class="clean-kpi-sub">{len(swim_activities)} swim sessions</div>
-            </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Active Time</div>
-                <div class="clean-kpi-val">{format_duration_hm(sw_time)}</div>
-                <div class="clean-kpi-sub">{sw_time:.0f} moving mins</div>
-            </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Baseline Pace</div>
-                <div class="clean-kpi-val" style="color: #2DD4BF;">{format_pace(baseline_pace)}</div>
-                <div class="clean-kpi-sub">per 100m threshold</div>
-            </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Avg Heart Rate</div>
-                <div class="clean-kpi-val">{f"{sw_avg_hr}" if sw_avg_hr else "—"} <span style="font-size: 0.8rem; color: #64748B;">bpm</span></div>
-                <div class="clean-kpi-sub">underwater optical</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    with tab_swimming:
+        swim_activities = [a for a in activities if a.get("sport") == "Swim"]
+        sw_dist = sum(s.get("distance_km") or 0.0 for s in swim_activities)
+        sw_time = sum(s.get("moving_time_min") or 0.0 for s in swim_activities)
+        sw_hrs = [s["avg_hr"] for s in swim_activities if s.get("avg_hr")]
+        sw_avg_hr = round(sum(sw_hrs) / len(sw_hrs)) if sw_hrs else None
 
-    # Active Swim Plan
-    saved_plans = get_plans()
-    dated_plans = [p for p in saved_plans if p.get("planned_date") and p.get("sport", "Swim") == "Swim"]
-    calendar_matched_plan = next((p for p in dated_plans if p.get("planned_date") == str(target_plan_date)), None)
-    active_swim_plan = calendar_matched_plan or plan
-
-    p_type = active_swim_plan.get("workout_type") or active_swim_plan.get("type", "Endurance")
-    p_dist = active_swim_plan.get("distance_m") or active_swim_plan.get("target_distance", 2000)
-    p_dur = active_swim_plan.get("duration_est") or active_swim_plan.get("duration", "45-55 min")
-    p_goal = active_swim_plan.get("goal", "Build aerobic endurance.")
-    p_sets = active_swim_plan.get("sets", [])
-
-    st.markdown("#### 🎯 Active Swim Workout")
-    st.markdown(
-        f"""
-        <div class="f-card" style="border-left: 3px solid #38BDF8; margin-bottom: 16px;">
-            <div class="f-card-header" style="margin-bottom: 8px;">
-                <div>
-                    <span class="sport-chip chip-swim">🏊 {p_type.upper()} WORKOUT</span>
-                    <div class="f-card-title" style="margin-top: 6px;">{p_type} Session · {p_dist:,}m ({p_dist // 25} Laps)</div>
+        # Swim KPIs
+        st.markdown(
+            f"""
+            <div class="kpi-row-grid">
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Swim Distance</div>
+                    <div class="clean-kpi-val" style="color: #38BDF8;">{sw_dist:.2f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
+                    <div class="clean-kpi-sub">{len(swim_activities)} swim sessions</div>
                 </div>
-                <div style="font-size: 0.84rem; color: #8E9DAE; font-weight: 600;">⏱️ {p_dur}</div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Active Time</div>
+                    <div class="clean-kpi-val">{format_duration_hm(sw_time)}</div>
+                    <div class="clean-kpi-sub">{sw_time:.0f} moving mins</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Baseline Pace</div>
+                    <div class="clean-kpi-val" style="color: #2DD4BF;">{format_pace(baseline_pace)}</div>
+                    <div class="clean-kpi-sub">per 100m threshold</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Avg Heart Rate</div>
+                    <div class="clean-kpi-val">{f"{sw_avg_hr}" if sw_avg_hr else "—"} <span style="font-size: 0.8rem; color: #64748B;">bpm</span></div>
+                    <div class="clean-kpi-sub">underwater optical</div>
+                </div>
             </div>
-            <div style="font-size: 0.84rem; color: #94A3B8; margin-bottom: 12px;"><strong>Goal:</strong> {p_goal}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
 
-    if p_sets:
-        set_cards_html = []
-        for i, s in enumerate(w_sets := p_sets):
-            p_text = s.get("purpose", "Swim")
-            reps_cnt = s.get('reps', 1)
-            dist_desc = f"{reps_cnt} × {s.get('distance')}m" if reps_cnt > 1 else f"{s.get('distance')}m"
-            tot_laps = s.get('total_laps') or ((s.get('distance', 100) * reps_cnt) // 25)
-            pattern_txt = s.get('stroke_pattern') or s.get('pattern') or s.get('stroke') or "Freestyle"
-            target_pace = s.get('pace', 'Target Pace')
-            rest_txt = s.get('rest', 'None')
-            b_meta = get_set_badge_meta(p_text)
+        # Active Swim Plan
+        saved_plans = get_plans()
+        dated_plans = [p for p in saved_plans if p.get("planned_date") and p.get("sport", "Swim") == "Swim"]
+        calendar_matched_plan = next((p for p in dated_plans if p.get("planned_date") == str(target_plan_date)), None)
+        active_swim_plan = calendar_matched_plan or plan
 
-            card_item = (
-                f"<div style='background: #0E141E; border: 1px solid #1E283A; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between;'>"
-                f"<div>"
-                f"<div style='display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;'>"
-                f"<span style='font-size: 0.7rem; font-weight: 700; color: #64748B;'>SET {i+1}</span>"
-                f"<span style='font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: {b_meta['bg']}; color: {b_meta['color']};'>{b_meta['tag']}</span>"
-                f"</div>"
-                f"<div style='font-family: JetBrains Mono, monospace; font-size: 1.1rem; font-weight: 700; color: #F1F5F9; margin-bottom: 2px;'>"
-                f"{dist_desc} <span style='font-size: 0.75rem; color: #64748B;'>({tot_laps} laps)</span>"
-                f"</div>"
-                f"<div style='font-size: 0.78rem; color: #94A3B8; margin-bottom: 8px;'>"
-                f"{pattern_txt}"
-                f"</div>"
-                f"</div>"
-                f"<div style='border-top: 1px solid rgba(255,255,255,0.05); padding-top: 6px; font-size: 0.72rem; color: #64748B; display: flex; justify-content: space-between;'>"
-                f"<span>Pace: <strong style='color: #2DD4BF;'>{target_pace}</strong></span>"
-                f"<span>Rest: <strong style='color: #CBD5E1;'>{rest_txt}</strong></span>"
-                f"</div>"
-                f"</div>"
-            )
-            set_cards_html.append(card_item)
+        p_type = active_swim_plan.get("workout_type") or active_swim_plan.get("type", "Endurance")
+        p_dist = active_swim_plan.get("distance_m") or active_swim_plan.get("target_distance", 2000)
+        p_dur = active_swim_plan.get("duration_est") or active_swim_plan.get("duration", "45-55 min")
+        p_goal = active_swim_plan.get("goal", "Build aerobic endurance.")
+        p_sets = active_swim_plan.get("sets", [])
 
-        st.markdown(f"<div style='display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 20px;'>{''.join(set_cards_html)}</div>", unsafe_allow_html=True)
-
-    # Swim Distance Progression Chart
-    if swim_activities:
-        sw_df_data = []
-        for sa in reversed(swim_activities):
-            d_val = sa.get("distance_km") or 0.0
-            sw_df_data.append({
-                "date": format_date_clean(sa.get("date")),
-                "distance_m": int(d_val * 1000),
-                "load": sa.get("training_load", 0),
-            })
-        c_sw_dist = alt.Chart(pd.DataFrame(sw_df_data)).mark_bar(color="#38BDF8", cornerRadiusTopLeft=4, cornerRadiusTopRight=4).encode(
-            x=alt.X("date:N", title="Date", axis=alt.Axis(labelAngle=-45)),
-            y=alt.Y("distance_m:Q", title="Distance (Meters)"),
-            tooltip=["date:N", "distance_m:Q", "load:Q"],
-        ).properties(height=200)
-        st.altair_chart(apply_forest_chart_theme(c_sw_dist, height=200), use_container_width=True)
-
-        st.markdown("#### 📋 Swimming Session History")
-        sw_table_rows = []
-        for sa in swim_activities:
-            d_km = sa.get("distance_km") or 0.0
-            dur_m = sa.get("moving_time_min") or 0.0
-            p_sec = (dur_m * 60) / (d_km * 10) if d_km > 0 and dur_m > 0 else None
-            sw_table_rows.append({
-                "Date": format_date_clean(sa.get("date")),
-                "Session Name": sa.get("name", "Swim Session"),
-                "Distance": f"{int(d_km * 1000):,} m ({d_km:.2f} km)",
-                "Duration": format_duration_hm(dur_m),
-                "Pace (/100m)": format_pace(p_sec) if p_sec else "—",
-                "Avg HR": f"{sa.get('avg_hr', 0):.0f} bpm" if sa.get("avg_hr") else "—",
-                "Load": f"{sa.get('training_load', 0):.0f}" if sa.get("training_load") else "—",
-            })
-        st.dataframe(pd.DataFrame(sw_table_rows), use_container_width=True, hide_index=True)
-
-    with st.expander("🎯 5-Zone Swim Pace Guidelines (25m Pool)", expanded=False):
-        z_easy = pace_zones.get("easy", {})
-        z_end = pace_zones.get("endurance", {})
-        z_tempo = pace_zones.get("tempo", {})
-        z_int = pace_zones.get("interval", {})
-        z_sprint = pace_zones.get("sprint", {})
-        zone_rows = [
-            {"Zone": "Zone 1 · Easy / Recovery", "Pace /100m": z_easy.get("formatted", "—"), "Purpose": z_easy.get("purpose", "Warm-up & recovery")},
-            {"Zone": "Zone 2 · Aerobic Base", "Pace /100m": z_end.get("formatted", "—"), "Purpose": z_end.get("purpose", "Endurance conditioning")},
-            {"Zone": "Zone 3 · Tempo", "Pace /100m": z_tempo.get("formatted", "—"), "Purpose": z_tempo.get("purpose", "Threshold speed endurance")},
-            {"Zone": "Zone 4 · Threshold", "Pace /100m": z_int.get("formatted", "—"), "Purpose": z_int.get("purpose", "Speed repeats")},
-            {"Zone": "Zone 5 · Sprint", "Pace /100m": z_sprint.get("formatted", "—"), "Purpose": z_sprint.get("purpose", "Max cadence & power")},
-        ]
-        st.dataframe(pd.DataFrame(zone_rows), use_container_width=True, hide_index=True)
-
-
-# ============================================================
-# TAB 4: 🏃 RUNNING
-# ============================================================
-
-with tab_running:
-    runs_list = running_analytics.get("runs", [])
-    tot_run_dist = running_analytics.get("total_distance_km", 0.0)
-    best_run_pace = running_analytics.get("fastest_pace_formatted", "—")
-    longest_run = running_analytics.get("longest_run_km", 0.0)
-    peak_run_hr = running_analytics.get("peak_hr")
-
-    st.markdown(
-        f"""
-        <div class="kpi-row-grid">
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Run Distance</div>
-                <div class="clean-kpi-val" style="color: #FB7185;">{tot_run_dist:.2f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
-                <div class="clean-kpi-sub">{len(runs_list)} completed runs</div>
+        st.markdown("#### Active Swim Workout")
+        st.markdown(
+            f"""
+            <div class="f-card" style="margin-bottom: 16px;">
+                <div class="f-card-header" style="margin-bottom: 8px;">
+                    <div>
+                        <span class="sport-chip chip-swim">{p_type.upper()} WORKOUT</span>
+                        <div class="f-card-title" style="margin-top: 6px;">{p_type} Session · {p_dist:,}m ({p_dist // 25} Laps)</div>
+                    </div>
+                    <div style="font-size: 0.84rem; color: #8E9DAE; font-weight: 600;">{p_dur}</div>
+                </div>
+                <div style="font-size: 0.84rem; color: #94A3B8; margin-bottom: 12px;"><strong>Goal:</strong> {p_goal}</div>
             </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Best Pace</div>
-                <div class="clean-kpi-val">{best_run_pace}</div>
-                <div class="clean-kpi-sub">fastest average pace</div>
-            </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Longest Run</div>
-                <div class="clean-kpi-val">{longest_run:.2f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
-                <div class="clean-kpi-sub">max single session</div>
-            </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Peak Heart Rate</div>
-                <div class="clean-kpi-val">{f"{peak_run_hr}" if peak_run_hr else "—"} <span style="font-size: 0.8rem; color: #64748B;">bpm</span></div>
-                <div class="clean-kpi-sub">Garmin HR sensor</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
 
-    if runs_list:
-        st.markdown("#### 📋 Running History")
-        run_table_rows = []
-        for r in runs_list:
-            run_table_rows.append({
-                "Date": format_date_clean(r.get("date")),
-                "Run Name": r.get("name", "Run"),
-                "Distance": f"{r.get('distance_km', 0):.2f} km",
-                "Duration": format_duration_hm(r.get("moving_time_min", 0)),
-                "Pace (/km)": r.get("pace_formatted", "—"),
-                "Avg HR": f"{r.get('avg_hr', 0):.0f} bpm" if r.get("avg_hr") else "—",
-                "Load": f"{r.get('training_load', 0):.0f}" if r.get("training_load") else "—",
-            })
-        st.dataframe(pd.DataFrame(run_table_rows), use_container_width=True, hide_index=True)
-    else:
-        st.info("No running sessions recorded during the selected period.")
+        if p_sets:
+            set_cards_html = []
+            for i, s in enumerate(w_sets := p_sets):
+                p_text = s.get("purpose", "Swim")
+                reps_cnt = s.get('reps', 1)
+                dist_desc = f"{reps_cnt} × {s.get('distance')}m" if reps_cnt > 1 else f"{s.get('distance')}m"
+                tot_laps = s.get('total_laps') or ((s.get('distance', 100) * reps_cnt) // 25)
+                pattern_txt = s.get('stroke_pattern') or s.get('pattern') or s.get('stroke') or "Freestyle"
+                target_pace = s.get('pace', 'Target Pace')
+                rest_txt = s.get('rest', 'None')
+                b_meta = get_set_badge_meta(p_text)
 
+                card_item = (
+                    f"<div style='background: #0E141E; border: 1px solid #1E283A; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between;'>"
+                    f"<div>"
+                    f"<div style='display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;'>"
+                    f"<span style='font-size: 0.7rem; font-weight: 700; color: #64748B;'>SET {i+1}</span>"
+                    f"<span style='font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: {b_meta['bg']}; color: {b_meta['color']};'>{b_meta['tag']}</span>"
+                    f"</div>"
+                    f"<div style='font-family: JetBrains Mono, monospace; font-size: 1.1rem; font-weight: 700; color: #F1F5F9; margin-bottom: 2px;'>"
+                    f"{dist_desc} <span style='font-size: 0.75rem; color: #64748B;'>({tot_laps} laps)</span>"
+                    f"</div>"
+                    f"<div style='font-size: 0.78rem; color: #94A3B8; margin-bottom: 8px;'>"
+                    f"{pattern_txt}"
+                    f"</div>"
+                    f"</div>"
+                    f"<div style='border-top: 1px solid rgba(255,255,255,0.05); padding-top: 6px; font-size: 0.72rem; color: #64748B; display: flex; justify-content: space-between;'>"
+                    f"<span>Pace: <strong style='color: #2DD4BF;'>{target_pace}</strong></span>"
+                    f"<span>Rest: <strong style='color: #CBD5E1;'>{rest_txt}</strong></span>"
+                    f"</div>"
+                    f"</div>"
+                )
+                set_cards_html.append(card_item)
 
-# ============================================================
-# TAB 5: 🚴 CYCLING
-# ============================================================
+            st.markdown(f"<div style='display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 20px;'>{''.join(set_cards_html)}</div>", unsafe_allow_html=True)
 
-with tab_cycling:
-    rides_list = cycling_analytics.get("rides", [])
-    tot_ride_dist = cycling_analytics.get("total_distance_km", 0.0)
-    tot_ride_time = cycling_analytics.get("total_moving_min", 0.0)
-    avg_ride_speed = cycling_analytics.get("avg_speed_kmh")
-    tot_ride_elev = cycling_analytics.get("total_elevation_m", 0.0)
+        # Swim Distance Progression Chart
+        if swim_activities:
+            sw_df_data = []
+            for sa in reversed(swim_activities):
+                d_val = sa.get("distance_km") or 0.0
+                sw_df_data.append({
+                    "date": format_date_clean(sa.get("date")),
+                    "distance_m": int(d_val * 1000),
+                    "load": sa.get("training_load", 0),
+                })
+            c_sw_dist = alt.Chart(pd.DataFrame(sw_df_data)).mark_bar(color="#38BDF8", cornerRadiusTopLeft=4, cornerRadiusTopRight=4).encode(
+                x=alt.X("date:N", title="Date", axis=alt.Axis(labelAngle=-45)),
+                y=alt.Y("distance_m:Q", title="Distance (Meters)"),
+                tooltip=["date:N", "distance_m:Q", "load:Q"],
+            ).properties(height=200)
+            st.altair_chart(apply_forest_chart_theme(c_sw_dist, height=200), use_container_width=True)
 
-    st.markdown(
-        f"""
-        <div class="kpi-row-grid">
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Ride Distance</div>
-                <div class="clean-kpi-val" style="color: #34D399;">{tot_ride_dist:.2f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
-                <div class="clean-kpi-sub">{len(rides_list)} rides completed</div>
-            </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Active Time</div>
-                <div class="clean-kpi-val">{format_duration_hm(tot_ride_time)}</div>
-                <div class="clean-kpi-sub">{tot_ride_time:.0f} moving mins</div>
-            </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Avg Speed</div>
-                <div class="clean-kpi-val">{f"{avg_ride_speed:.1f}" if avg_ride_speed else "—"} <span style="font-size: 0.8rem; color: #64748B;">km/h</span></div>
-                <div class="clean-kpi-sub">overall sustained</div>
-            </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Elevation Gain</div>
-                <div class="clean-kpi-val">{tot_ride_elev:.0f} <span style="font-size: 0.8rem; color: #64748B;">m</span></div>
-                <div class="clean-kpi-sub">total climbing</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            st.markdown("#### Swim History")
+            sw_table_rows = []
+            for sa in swim_activities:
+                d_km = sa.get("distance_km") or 0.0
+                dur_m = sa.get("moving_time_min") or 0.0
+                p_sec = (dur_m * 60) / (d_km * 10) if d_km > 0 and dur_m > 0 else None
+                sw_table_rows.append({
+                    "Date": format_date_clean(sa.get("date")),
+                    "Session Name": sa.get("name", "Swim Session"),
+                    "Distance": f"{int(d_km * 1000):,} m ({d_km:.2f} km)",
+                    "Duration": format_duration_hm(dur_m),
+                    "Pace (/100m)": format_pace(p_sec) if p_sec else "—",
+                    "Avg HR": f"{sa.get('avg_hr', 0):.0f} bpm" if sa.get("avg_hr") else "—",
+                    "Load": f"{sa.get('training_load', 0):.0f}" if sa.get("training_load") else "—",
+                })
+            st.dataframe(pd.DataFrame(sw_table_rows), use_container_width=True, hide_index=True)
 
-    if rides_list:
-        st.markdown("#### 📋 Cycling History")
-        r_table_rows = []
-        for r in rides_list:
-            r_table_rows.append({
-                "Date": format_date_clean(r.get("date")),
-                "Ride Name": r.get("name", "Ride"),
-                "Distance": f"{r.get('distance_km', 0):.2f} km",
-                "Duration": format_duration_hm(r.get("moving_time_min", 0)),
-                "Avg Speed": f"{r.get('computed_speed_kmh', 0):.1f} km/h" if r.get("computed_speed_kmh") else "—",
-                "Elevation": f"{r.get('elevation_m', 0):.0f} m" if r.get("elevation_m") else "—",
-                "Avg HR": f"{r.get('avg_hr', 0):.0f} bpm" if r.get("avg_hr") else "—",
-            })
-        st.dataframe(pd.DataFrame(r_table_rows), use_container_width=True, hide_index=True)
-    else:
-        st.info("No cycling sessions recorded during the selected period.")
+        with st.expander("5-Zone Swim Pace Guidelines (25m Pool)", expanded=False):
+            z_easy = pace_zones.get("easy", {})
+            z_end = pace_zones.get("endurance", {})
+            z_tempo = pace_zones.get("tempo", {})
+            z_int = pace_zones.get("interval", {})
+            z_sprint = pace_zones.get("sprint", {})
+            zone_rows = [
+                {"Zone": "Zone 1 · Easy / Recovery", "Pace /100m": z_easy.get("formatted", "—"), "Purpose": z_easy.get("purpose", "Warm-up & recovery")},
+                {"Zone": "Zone 2 · Aerobic Base", "Pace /100m": z_end.get("formatted", "—"), "Purpose": z_end.get("purpose", "Endurance conditioning")},
+                {"Zone": "Zone 3 · Tempo", "Pace /100m": z_tempo.get("formatted", "—"), "Purpose": z_tempo.get("purpose", "Threshold speed endurance")},
+                {"Zone": "Zone 4 · Threshold", "Pace /100m": z_int.get("formatted", "—"), "Purpose": z_int.get("purpose", "Speed repeats")},
+                {"Zone": "Zone 5 · Sprint", "Pace /100m": z_sprint.get("formatted", "—"), "Purpose": z_sprint.get("purpose", "Max cadence & power")},
+            ]
+            st.dataframe(pd.DataFrame(zone_rows), use_container_width=True, hide_index=True)
 
 
-# ============================================================
-# TAB 6: 🚶 WALKING
-# ============================================================
+    # ============================================================
+    # TAB 4: 🏃 RUNNING
+    # ============================================================
 
-with tab_walking:
-    walks_list = walking_analytics.get("walks", [])
-    tot_walk_dist = walking_analytics.get("total_distance_km", 0.0)
-    tot_walk_time = walking_analytics.get("total_moving_min", 0.0)
-    avg_walk_pace = walking_analytics.get("avg_pace_formatted", "—")
-    daily_steps_list = [w["steps"] for w in wellness_records if w.get("steps")]
-    avg_steps = round(sum(daily_steps_list) / len(daily_steps_list)) if daily_steps_list else None
+    with tab_running:
+        runs_list = running_analytics.get("runs", [])
+        tot_run_dist = running_analytics.get("total_distance_km", 0.0)
+        best_run_pace = running_analytics.get("fastest_pace_formatted", "—")
+        longest_run = running_analytics.get("longest_run_km", 0.0)
+        peak_run_hr = running_analytics.get("peak_hr")
 
-    st.markdown(
-        f"""
-        <div class="kpi-row-grid">
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Walk Distance</div>
-                <div class="clean-kpi-val" style="color: #FBBF24;">{tot_walk_dist:.2f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
-                <div class="clean-kpi-sub">{len(walks_list)} recorded walks</div>
+        st.markdown(
+            f"""
+            <div class="kpi-row-grid">
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Run Distance</div>
+                    <div class="clean-kpi-val" style="color: #FB7185;">{tot_run_dist:.2f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
+                    <div class="clean-kpi-sub">{len(runs_list)} completed runs</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Best Pace</div>
+                    <div class="clean-kpi-val">{best_run_pace}</div>
+                    <div class="clean-kpi-sub">fastest average pace</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Longest Run</div>
+                    <div class="clean-kpi-val">{longest_run:.2f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
+                    <div class="clean-kpi-sub">max single session</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Peak Heart Rate</div>
+                    <div class="clean-kpi-val">{f"{peak_run_hr}" if peak_run_hr else "—"} <span style="font-size: 0.8rem; color: #64748B;">bpm</span></div>
+                    <div class="clean-kpi-sub">Garmin HR sensor</div>
+                </div>
             </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Active Time</div>
-                <div class="clean-kpi-val">{format_duration_hm(tot_walk_time)}</div>
-                <div class="clean-kpi-sub">{tot_walk_time:.0f} moving mins</div>
-            </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Average Pace</div>
-                <div class="clean-kpi-val">{avg_walk_pace}</div>
-                <div class="clean-kpi-sub">overall pace /km</div>
-            </div>
-            <div class="clean-kpi-card">
-                <div class="clean-kpi-label">Avg Daily Steps</div>
-                <div class="clean-kpi-val">{f"{avg_steps:,}" if avg_steps else "—"}</div>
-                <div class="clean-kpi-sub">Garmin pedometer</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
 
-    if walks_list:
-        st.markdown("#### 📋 Walking History")
-        w_table_rows = []
-        for w in walks_list:
-            w_table_rows.append({
-                "Date": format_date_clean(w.get("date")),
-                "Walk Name": w.get("name", "Walk"),
-                "Distance": f"{w.get('distance_km', 0):.2f} km",
-                "Duration": format_duration_hm(w.get("moving_time_min", 0)),
-                "Pace (/km)": w.get("computed_pace_formatted", "—"),
-                "Avg HR": f"{w.get('avg_hr', 0):.0f} bpm" if w.get("avg_hr") else "—",
-            })
-        st.dataframe(pd.DataFrame(w_table_rows), use_container_width=True, hide_index=True)
-    else:
-        st.info("No walking sessions recorded during the selected period.")
+        if runs_list:
+            st.markdown("#### Run History")
+            run_table_rows = []
+            for r in runs_list:
+                run_table_rows.append({
+                    "Date": format_date_clean(r.get("date")),
+                    "Run Name": r.get("name", "Run"),
+                    "Distance": f"{r.get('distance_km', 0):.2f} km",
+                    "Duration": format_duration_hm(r.get("moving_time_min", 0)),
+                    "Pace (/km)": r.get("pace_formatted", "—"),
+                    "Avg HR": f"{r.get('avg_hr', 0):.0f} bpm" if r.get("avg_hr") else "—",
+                    "Load": f"{r.get('training_load', 0):.0f}" if r.get("training_load") else "—",
+                })
+            st.dataframe(pd.DataFrame(run_table_rows), use_container_width=True, hide_index=True)
+        else:
+            st.info("No running sessions recorded during the selected period.")
+
+
+    # ============================================================
+    # TAB 5: 🚴 CYCLING
+    # ============================================================
+
+    with tab_cycling:
+        rides_list = cycling_analytics.get("rides", [])
+        tot_ride_dist = cycling_analytics.get("total_distance_km", 0.0)
+        tot_ride_time = cycling_analytics.get("total_moving_min", 0.0)
+        avg_ride_speed = cycling_analytics.get("avg_speed_kmh")
+        tot_ride_elev = cycling_analytics.get("total_elevation_m", 0.0)
+
+        st.markdown(
+            f"""
+            <div class="kpi-row-grid">
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Ride Distance</div>
+                    <div class="clean-kpi-val" style="color: #34D399;">{tot_ride_dist:.2f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
+                    <div class="clean-kpi-sub">{len(rides_list)} rides completed</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Active Time</div>
+                    <div class="clean-kpi-val">{format_duration_hm(tot_ride_time)}</div>
+                    <div class="clean-kpi-sub">{tot_ride_time:.0f} moving mins</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Avg Speed</div>
+                    <div class="clean-kpi-val">{f"{avg_ride_speed:.1f}" if avg_ride_speed else "—"} <span style="font-size: 0.8rem; color: #64748B;">km/h</span></div>
+                    <div class="clean-kpi-sub">overall sustained</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Elevation Gain</div>
+                    <div class="clean-kpi-val">{tot_ride_elev:.0f} <span style="font-size: 0.8rem; color: #64748B;">m</span></div>
+                    <div class="clean-kpi-sub">total climbing</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        if rides_list:
+            st.markdown("#### Ride History")
+            r_table_rows = []
+            for r in rides_list:
+                r_table_rows.append({
+                    "Date": format_date_clean(r.get("date")),
+                    "Ride Name": r.get("name", "Ride"),
+                    "Distance": f"{r.get('distance_km', 0):.2f} km",
+                    "Duration": format_duration_hm(r.get("moving_time_min", 0)),
+                    "Avg Speed": f"{r.get('computed_speed_kmh', 0):.1f} km/h" if r.get("computed_speed_kmh") else "—",
+                    "Elevation": f"{r.get('elevation_m', 0):.0f} m" if r.get("elevation_m") else "—",
+                    "Avg HR": f"{r.get('avg_hr', 0):.0f} bpm" if r.get("avg_hr") else "—",
+                })
+            st.dataframe(pd.DataFrame(r_table_rows), use_container_width=True, hide_index=True)
+        else:
+            st.info("No cycling sessions recorded during the selected period.")
+
+
+    # ============================================================
+    # TAB 6: 🚶 WALKING
+    # ============================================================
+
+    with tab_walking:
+        walks_list = walking_analytics.get("walks", [])
+        tot_walk_dist = walking_analytics.get("total_distance_km", 0.0)
+        tot_walk_time = walking_analytics.get("total_moving_min", 0.0)
+        avg_walk_pace = walking_analytics.get("avg_pace_formatted", "—")
+        daily_steps_list = [w["steps"] for w in wellness_records if w.get("steps")]
+        avg_steps = round(sum(daily_steps_list) / len(daily_steps_list)) if daily_steps_list else None
+
+        st.markdown(
+            f"""
+            <div class="kpi-row-grid">
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Walk Distance</div>
+                    <div class="clean-kpi-val" style="color: #FBBF24;">{tot_walk_dist:.2f} <span style="font-size: 0.8rem; color: #64748B;">km</span></div>
+                    <div class="clean-kpi-sub">{len(walks_list)} recorded walks</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Active Time</div>
+                    <div class="clean-kpi-val">{format_duration_hm(tot_walk_time)}</div>
+                    <div class="clean-kpi-sub">{tot_walk_time:.0f} moving mins</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Average Pace</div>
+                    <div class="clean-kpi-val">{avg_walk_pace}</div>
+                    <div class="clean-kpi-sub">overall pace /km</div>
+                </div>
+                <div class="clean-kpi-card">
+                    <div class="clean-kpi-label">Avg Daily Steps</div>
+                    <div class="clean-kpi-val">{f"{avg_steps:,}" if avg_steps else "—"}</div>
+                    <div class="clean-kpi-sub">Garmin pedometer</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        if walks_list:
+            st.markdown("#### Walk History")
+            w_table_rows = []
+            for w in walks_list:
+                w_table_rows.append({
+                    "Date": format_date_clean(w.get("date")),
+                    "Walk Name": w.get("name", "Walk"),
+                    "Distance": f"{w.get('distance_km', 0):.2f} km",
+                    "Duration": format_duration_hm(w.get("moving_time_min", 0)),
+                    "Pace (/km)": w.get("computed_pace_formatted", "—"),
+                    "Avg HR": f"{w.get('avg_hr', 0):.0f} bpm" if w.get("avg_hr") else "—",
+                })
+            st.dataframe(pd.DataFrame(w_table_rows), use_container_width=True, hide_index=True)
+        else:
+            st.info("No walking sessions recorded during the selected period.")
+
 
 
 # ============================================================
@@ -1666,7 +1673,7 @@ with tab_sleep:
                 <div class="f-card">
                     <div class="f-card-header">
                         <div>
-                            <div class="f-card-title">🌙 Daily Sleep Stages Architecture (Garmin 965)</div>
+                            <div class="f-card-title">Sleep Stages</div>
                             <div class="f-card-subtitle">Breakdown of Deep, Light, and REM sleep cycles per night</div>
                         </div>
                     </div>
@@ -1698,7 +1705,7 @@ with tab_sleep:
             st.altair_chart(apply_forest_chart_theme(c_sl_stages, height=260), use_container_width=True)
             st.markdown("</div>", unsafe_allow_html=True)
 
-        st.markdown("#### 📋 Sleep Telemetry & Stage Log")
+        st.markdown("#### Sleep Log")
         sl_table = []
         for st_item in reversed(sl_trends):
             if st_item.get("duration_hours") or st_item.get("resting_hr"):
@@ -1781,13 +1788,13 @@ with tab_calendar:
                         chip_cls = get_sport_chip_class(sp_name)
                         d_km = act_item.get("distance_km") or 0.0
                         dur_m = act_item.get("moving_time_min") or act_item.get("duration_min") or 0.0
-                        label = f"{get_sport_icon(sp_name)} {d_km:.1f}k" if d_km > 0 else f"{get_sport_icon(sp_name)} {dur_m:.0f}m"
+                        label = f"{d_km:.1f}k" if d_km > 0 else f"{dur_m:.0f}m"
                         badge_html += f"<span class='sport-chip {chip_cls}' style='font-size: 0.65rem; padding: 1px 4px; display: block; margin-bottom: 2px; text-align: center;'>{label}</span>"
 
                 if p_items:
                     for p_item in p_items:
                         p_dist_val = p_item.get("distance_m") or p_item.get("target_distance", 0)
-                        badge_html += f"<span style='background: rgba(56, 189, 248, 0.15); color: #38BDF8; font-size: 0.65rem; padding: 1px 4px; border-radius: 4px; display: block; margin-bottom: 2px; text-align: center;'>🏊 {p_dist_val}m Plan</span>"
+                        badge_html += f"<span style='background: rgba(56, 189, 248, 0.15); color: #38BDF8; font-size: 0.65rem; padding: 1px 4px; border-radius: 4px; display: block; margin-bottom: 2px; text-align: center;'>{p_dist_val}m plan</span>"
 
                 if not acts and not p_items:
                     badge_html = "<span style='font-size: 0.66rem; color: #475569; display: block; text-align: center; margin-top: 14px;'>Rest</span>"
@@ -1810,7 +1817,7 @@ with tab_calendar:
     )
 
     # Workout Builder
-    st.markdown("#### 🛠️ Workout Planner")
+    st.markdown("#### Workout Builder")
     b_col1, b_col2 = st.columns([1, 2])
 
     with b_col1:
@@ -1847,7 +1854,7 @@ with tab_calendar:
         custom_plan["planned_date"] = str(custom_date)
         custom_plan["distance_m"] = custom_plan.get("target_distance") or custom_dist
 
-        if st.button("💾 Save Workout to Calendar", use_container_width=True, key="save_plan_cal_btn"):
+        if st.button("Save to Calendar", use_container_width=True, key="save_plan_cal_btn"):
             save_plan(custom_plan, target_date=str(custom_date))
             st.success(f"Saved {custom_focus} ({custom_dist}m) for {custom_date.strftime('%b %d')}!")
             st.rerun()
@@ -1859,17 +1866,17 @@ with tab_calendar:
 
     if saved_plans_list:
         st.markdown("---")
-        st.markdown(f"#### 🗄️ Saved Workout Plans Library ({len(saved_plans_list)})")
+        st.markdown(f"#### Saved Plans ({len(saved_plans_list)})")
         for p_idx, p_item in enumerate(saved_plans_list):
             p_id = p_item.get("plan_id") or p_item.get("id") or str(uuid.uuid4())
             p_type = p_item.get("workout_type") or p_item.get("type", "Workout")
             p_dist = p_item.get("distance_m") or p_item.get("target_distance") or (int(p_item.get("distance_km", 0) * 1000))
             p_date_raw = p_item.get("planned_date") or (p_item.get("created_at") or "")[:10]
-            with st.expander(f"🏊 {p_type} — {p_dist}m · 📅 {format_date_clean(p_date_raw)}"):
+            with st.expander(f"{p_type} — {p_dist}m · {format_date_clean(p_date_raw)}"):
                 st.markdown(f"**Goal:** {p_item.get('goal', '—')} · **Duration:** {p_item.get('duration_est', p_item.get('duration', '—'))}")
                 for j, s in enumerate(p_item.get("sets", [])):
                     st.markdown(f"- **Set {j+1}:** `{s.get('reps', 1)} × {s.get('distance', 100)}m` — `{s.get('stroke_pattern', s.get('stroke', 'Freestyle'))}` · Pace: `{s.get('pace', 'Target')}` · Rest: `{s.get('rest', 'None')}`")
-                if st.button("🗑️ Delete Plan", key=f"del_plan_cal_{p_id}_{p_idx}"):
+                if st.button("Delete", key=f"del_plan_cal_{p_id}_{p_idx}"):
                     delete_plan(p_id)
                     st.success("Plan deleted.")
                     st.rerun()
@@ -1969,7 +1976,7 @@ with tab_analytics:
             agg_load[wk]["hours"] += row.get("hours") or 0
             agg_load[wk]["distance_km"] += row.get("distance_km") or 0
         w_tr_df = pd.DataFrame(sorted(agg_load.values(), key=lambda x: x["week"]))
-        st.markdown(f"#### 📈 Multi-Sport Weekly Load Trends")
+        st.markdown(f"#### Weekly Load Trend")
         st.caption(load_subtitle)
         c_load = alt.Chart(w_tr_df).mark_area(
             line={"color": "#2DD4BF", "strokeWidth": 2},
@@ -1991,8 +1998,8 @@ with tab_analytics:
         st.info("No weekly training load data available yet.")
 
     # Personal Records
-    st.markdown("#### 🏆 Personal Records")
-    pr_tabs = st.tabs(["🏊 Swim Records", "🏃 Run Records", "🚴 Cycling Records", "🚶 Walk Records"])
+    st.markdown("#### Personal Records")
+    pr_tabs = st.tabs(["Swimming", "Running", "Cycling", "Walking"])
     
     with pr_tabs[0]:
         pr_sw = personal_records.get("Swimming", [])
@@ -2027,25 +2034,26 @@ with tab_analytics:
 # TAB 10: ⚙️ SETTINGS
 # ============================================================
 
-with tab_settings:
-    st.markdown("#### 🔌 Data Sources & Synchronization")
-    st.markdown(
-        f"""
-        - **Garmin Forerunner 965:** Synced via Intervals.icu API (`{api_status.upper()}`)
-        - **Total Master Activities:** `{len(all_activities)} sessions`
-        - **Wellness & Sleep Records:** `{len(wellness_records)} days`
-        """
-    )
+    st.markdown("---")
+    with st.expander("Data & Settings", expanded=False):
+        st.markdown("##### Data Sources")
+        st.markdown(
+            f"""
+            - **Garmin Forerunner 965:** Synced via Intervals.icu API (`{api_status.upper()}`)
+            - **Total Master Activities:** `{len(all_activities)} sessions`
+            - **Wellness & Sleep Records:** `{len(wellness_records)} days`
+            """
+        )
 
-    c_btn1, c_btn2 = st.columns(2)
-    with c_btn1:
-        if st.button("🧹 Clear All Caches & Resync", use_container_width=True):
-            st.cache_data.clear()
-            st.success("Caches cleared! Reloading...")
-            st.rerun()
+        c_btn1, c_btn2 = st.columns(2)
+        with c_btn1:
+            if st.button("Clear cache & sync", use_container_width=True):
+                st.cache_data.clear()
+                st.success("Caches cleared! Reloading...")
+                st.rerun()
 
-    with c_btn2:
-        if st.button("🗑️ Clear Saved Workout Plans", use_container_width=True):
-            clear_plans()
-            st.warning("All saved workout plans cleared.")
-            st.rerun()
+        with c_btn2:
+            if st.button("Clear saved plans", use_container_width=True):
+                clear_plans()
+                st.warning("All saved workout plans cleared.")
+                st.rerun()
