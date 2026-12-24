@@ -71,6 +71,7 @@ st.markdown(
         --color-ride: #34D399;
         --color-run: #FB7185;
         --color-walk: #FBBF24;
+        --color-pickleball: #FB923C;
         --color-sleep: #A78BFA;
         
         --text-primary: #F1F5F9;
@@ -340,6 +341,7 @@ st.markdown(
     .chip-walk { background: rgba(251, 191, 36, 0.1); color: #FBBF24 !important; border: 1px solid rgba(251, 191, 36, 0.22); }
     .chip-run { background: rgba(251, 113, 133, 0.1); color: #FB7185 !important; border: 1px solid rgba(251, 113, 133, 0.22); }
     .chip-workout { background: rgba(167, 139, 250, 0.1); color: #A78BFA !important; border: 1px solid rgba(167, 139, 250, 0.22); }
+    .chip-pickleball { background: rgba(251, 146, 60, 0.1); color: #FB923C !important; border: 1px solid rgba(251, 146, 60, 0.22); }
     .chip-rest { background: #1E283A; color: #8E9DAE !important; }
 
     /* Buttons */
@@ -437,6 +439,7 @@ def get_sport_icon(sport):
         "Walk": "🚶",
         "Run": "🏃",
         "Workout": "🏋️",
+        "Pickleball": "🏓",
     }
     return icons.get(sport, "🏅")
 
@@ -448,6 +451,7 @@ def get_sport_chip_class(sport):
         "Walk": "chip-walk",
         "Run": "chip-run",
         "Workout": "chip-workout",
+        "Pickleball": "chip-pickleball",
     }
     return classes.get(sport, "chip-rest")
 
@@ -696,6 +700,7 @@ days_since_swim = data.get("days_since_swim")
 days_since_ride = data.get("days_since_ride")
 days_since_walk = data.get("days_since_walk")
 days_since_run = data.get("days_since_run")
+days_since_pickleball = data.get("days_since_pickleball")
 
 total_dist_all = sum(s.get("distance_km", 0) for s in summary.values())
 total_time_all = sum(s.get("moving_time_min", 0) for s in summary.values())
@@ -994,6 +999,20 @@ with tab_overview:
     run_sum = summary.get("Run", {})
     ride_sum = summary.get("Ride", {})
     walk_sum = summary.get("Walk", {})
+    pickleball_sum = summary.get("Pickleball", {})
+
+    pickleball_card_html = ""
+    if pickleball_sum.get("sessions", 0) > 0:
+        pickleball_card_html = f"""
+            <div class="sport-summary-card" style="border-top: 3px solid #FB923C;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <span style="font-size: 0.88rem; font-weight: 700; color: #FB923C;">🏓 Pickleball</span>
+                    <span class="sport-chip chip-pickleball">{pickleball_sum.get('sessions', 0)} sessions</span>
+                </div>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{pickleball_sum.get('distance_km', 0):.2f} km</div>
+                <div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(pickleball_sum.get('moving_time_min', 0))} · {pickleball_sum.get('calories', 0):.0f} kcal · Last: {format_days_ago(days_since_pickleball)}</div>
+            </div>
+        """
 
     b_speed = cycling_analytics.get("avg_speed_kmh")
     b_speed_str = f"{b_speed:.1f} km/h" if b_speed else "—"
@@ -1033,6 +1052,7 @@ with tab_overview:
                 <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{walk_sum.get('distance_km', 0):.2f} km</div>
                 <div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(walk_sum.get('moving_time_min', 0))} · {walking_analytics.get('avg_pace_formatted', '—')} · Last: {format_days_ago(days_since_walk)}</div>
             </div>
+            {pickleball_card_html}
         </div>
         """,
         unsafe_allow_html=True,
@@ -1066,8 +1086,8 @@ with tab_overview:
                 color=alt.Color(
                     "sport:N",
                     scale=alt.Scale(
-                        domain=["Swim", "Ride", "Run", "Walk", "Workout", "Other"],
-                        range=["#38BDF8", "#34D399", "#FB7185", "#FBBF24", "#A78BFA", "#64748B"],
+                        domain=["Swim", "Ride", "Run", "Walk", "Pickleball", "Workout", "Other"],
+                        range=["#38BDF8", "#34D399", "#FB7185", "#FBBF24", "#FB923C", "#A78BFA", "#64748B"],
                     ),
                     legend=alt.Legend(orient="top", title=None, labelFontSize=11)
                 ),

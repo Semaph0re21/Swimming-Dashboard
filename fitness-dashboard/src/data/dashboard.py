@@ -214,6 +214,7 @@ def get_dashboard_data(start_date, end_date, source_filter="all", strava_path=No
     days_since_walk = days_since_last(clean_activities, "Walk", end_date)
     days_since_run = days_since_last(clean_activities, "Run", end_date)
     days_since_workout = days_since_last(clean_activities, "Workout", end_date)
+    days_since_pickleball = days_since_last(clean_activities, "Pickleball", end_date)
 
     # 8. Wellness data (optional)
     wellness_data_all = []
@@ -299,6 +300,7 @@ def get_dashboard_data(start_date, end_date, source_filter="all", strava_path=No
         "days_since_walk": days_since_walk,
         "days_since_run": days_since_run,
         "days_since_workout": days_since_workout,
+        "days_since_pickleball": days_since_pickleball,
         "next_swim_plan": swim_plan,
         "recommendation": recommendation,
         "summary": summary,
