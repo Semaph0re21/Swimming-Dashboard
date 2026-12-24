@@ -1003,60 +1003,58 @@ with tab_overview:
 
     pickleball_card_html = ""
     if pickleball_sum.get("sessions", 0) > 0:
-        pickleball_card_html = f"""
-            <div class="sport-summary-card" style="border-top: 3px solid #FB923C;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span style="font-size: 0.88rem; font-weight: 700; color: #FB923C;">🏓 Pickleball</span>
-                    <span class="sport-chip chip-pickleball">{pickleball_sum.get('sessions', 0)} sessions</span>
-                </div>
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{pickleball_sum.get('distance_km', 0):.2f} km</div>
-                <div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(pickleball_sum.get('moving_time_min', 0))} · {pickleball_sum.get('calories', 0):.0f} kcal · Last: {format_days_ago(days_since_pickleball)}</div>
-            </div>
-        """
+        pickleball_card_html = (
+            '<div class="sport-summary-card" style="border-top: 3px solid #FB923C;">'
+            '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
+            '<span style="font-size: 0.88rem; font-weight: 700; color: #FB923C;">🏓 Pickleball</span>'
+            f'<span class="sport-chip chip-pickleball">{pickleball_sum.get("sessions", 0)} sessions</span>'
+            '</div>'
+            f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{pickleball_sum.get("distance_km", 0):.2f} km</div>'
+            f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(pickleball_sum.get("moving_time_min", 0))} · {pickleball_sum.get("calories", 0):.0f} kcal · Last: {format_days_ago(days_since_pickleball)}</div>'
+            '</div>'
+        )
 
     b_speed = cycling_analytics.get("avg_speed_kmh")
     b_speed_str = f"{b_speed:.1f} km/h" if b_speed else "—"
 
-    st.markdown(
-        f"""
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px;">
-            <div class="sport-summary-card" style="border-top: 3px solid #38BDF8;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span style="font-size: 0.88rem; font-weight: 700; color: #38BDF8;">🏊 Swimming</span>
-                    <span class="sport-chip chip-swim">{swim_sum.get('sessions', 0)} sessions</span>
-                </div>
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{swim_sum.get('distance_km', 0):.2f} km</div>
-                <div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(swim_sum.get('moving_time_min', 0))} · {swim_sum.get('pace_formatted', '—')} · Last: {format_days_ago(days_since_swim)}</div>
-            </div>
-            <div class="sport-summary-card" style="border-top: 3px solid #34D399;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span style="font-size: 0.88rem; font-weight: 700; color: #34D399;">🚴 Cycling</span>
-                    <span class="sport-chip chip-ride">{ride_sum.get('sessions', 0)} sessions</span>
-                </div>
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{ride_sum.get('distance_km', 0):.2f} km</div>
-                <div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(ride_sum.get('moving_time_min', 0))} · {b_speed_str} · Last: {format_days_ago(days_since_ride)}</div>
-            </div>
-            <div class="sport-summary-card" style="border-top: 3px solid #FB7185;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span style="font-size: 0.88rem; font-weight: 700; color: #FB7185;">🏃 Running</span>
-                    <span class="sport-chip chip-run">{run_sum.get('sessions', 0)} sessions</span>
-                </div>
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{run_sum.get('distance_km', 0):.2f} km</div>
-                <div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(run_sum.get('moving_time_min', 0))} · {run_sum.get('pace_formatted', '—')} · Last: {format_days_ago(days_since_run)}</div>
-            </div>
-            <div class="sport-summary-card" style="border-top: 3px solid #FBBF24;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span style="font-size: 0.88rem; font-weight: 700; color: #FBBF24;">🚶 Walking</span>
-                    <span class="sport-chip chip-walk">{walk_sum.get('sessions', 0)} sessions</span>
-                </div>
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{walk_sum.get('distance_km', 0):.2f} km</div>
-                <div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(walk_sum.get('moving_time_min', 0))} · {walking_analytics.get('avg_pace_formatted', '—')} · Last: {format_days_ago(days_since_walk)}</div>
-            </div>
-            {pickleball_card_html}
-        </div>
-        """,
-        unsafe_allow_html=True,
+    multi_sport_cards_html = (
+        '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px;">'
+        '<div class="sport-summary-card" style="border-top: 3px solid #38BDF8;">'
+        '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
+        '<span style="font-size: 0.88rem; font-weight: 700; color: #38BDF8;">🏊 Swimming</span>'
+        f'<span class="sport-chip chip-swim">{swim_sum.get("sessions", 0)} sessions</span>'
+        '</div>'
+        f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{swim_sum.get("distance_km", 0):.2f} km</div>'
+        f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(swim_sum.get("moving_time_min", 0))} · {swim_sum.get("pace_formatted", "—")} · Last: {format_days_ago(days_since_swim)}</div>'
+        '</div>'
+        '<div class="sport-summary-card" style="border-top: 3px solid #34D399;">'
+        '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
+        '<span style="font-size: 0.88rem; font-weight: 700; color: #34D399;">🚴 Cycling</span>'
+        f'<span class="sport-chip chip-ride">{ride_sum.get("sessions", 0)} sessions</span>'
+        '</div>'
+        f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{ride_sum.get("distance_km", 0):.2f} km</div>'
+        f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(ride_sum.get("moving_time_min", 0))} · {b_speed_str} · Last: {format_days_ago(days_since_ride)}</div>'
+        '</div>'
+        '<div class="sport-summary-card" style="border-top: 3px solid #FB7185;">'
+        '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
+        '<span style="font-size: 0.88rem; font-weight: 700; color: #FB7185;">🏃 Running</span>'
+        f'<span class="sport-chip chip-run">{run_sum.get("sessions", 0)} sessions</span>'
+        '</div>'
+        f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{run_sum.get("distance_km", 0):.2f} km</div>'
+        f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(run_sum.get("moving_time_min", 0))} · {run_sum.get("pace_formatted", "—")} · Last: {format_days_ago(days_since_run)}</div>'
+        '</div>'
+        '<div class="sport-summary-card" style="border-top: 3px solid #FBBF24;">'
+        '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">'
+        '<span style="font-size: 0.88rem; font-weight: 700; color: #FBBF24;">🚶 Walking</span>'
+        f'<span class="sport-chip chip-walk">{walk_sum.get("sessions", 0)} sessions</span>'
+        '</div>'
+        f'<div style="font-family: \'JetBrains Mono\', monospace; font-size: 1.45rem; font-weight: 700; color: #F1F5F9;">{walk_sum.get("distance_km", 0):.2f} km</div>'
+        f'<div style="font-size: 0.76rem; color: #8E9DAE; margin-top: 4px;">{format_duration_hm(walk_sum.get("moving_time_min", 0))} · {walking_analytics.get("avg_pace_formatted", "—")} · Last: {format_days_ago(days_since_walk)}</div>'
+        '</div>'
+        f'{pickleball_card_html}'
+        '</div>'
     )
+    st.markdown(multi_sport_cards_html, unsafe_allow_html=True)
 
     # 3. Multi-Discipline Weekly Progression (Segmented Bar Graph)
     weekly_multi_sport = performance_analytics.get("weekly_multi_sport", [])
